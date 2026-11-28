@@ -9,6 +9,19 @@
   `Scene.ts` rendu, caméra liée au défilement, brouillard, nuages, neige, mode nuit.
 
 ## À faire (par priorité) — mis à jour par le chef le 24 nov
+**🚨 PRIORITÉ 1 — bug signalé par Alexandre (28 nov, 17 h) : saccades sur téléphone quand on fait défiler la carte vite.**
+Avant toute autre tâche :
+1. **Mesurer d'abord** : profil sur mobile simulé (`npm run capture` ou Playwright avec un processeur ralenti ×4), en faisant défiler vite d'un bout à l'autre de la carte. Le but est de trouver ce qui coûte : des éléments créés au défilement, les ~60 habitants ajoutés par la PR #157, les particules, les textures générées à la volée, une résolution trop haute, le ramasse-miettes.
+2. **Corriger la cause** sans rien perdre du décor. Pistes :
+   - ne pas animer ni mettre à jour ce qui est hors écran (avec une marge) ;
+   - mettre en cache le décor fixe (`cacheAsTexture`) par morceaux ;
+   - tout créer d'avance au lieu de le faire pendant le défilement ;
+   - plafonner la résolution sur mobile (devicePixelRatio ≤ 2) ;
+   - réduire temporairement les effets pendant un défilement rapide.
+3. **Seulement si ça ne suffit pas** : plafonner un peu la vitesse et l'inertie du défilement (option 1 d'Alexandre). Montre-lui avant/après.
+
+Vise 60 images/s, et jamais moins de 45, sur un téléphone moyen. Les choix de goût (limiter la vitesse, couper des effets) se décident avec Alexandre.
+
 **🎯 Plan final (chef, 27 nov — mis à jour l'après-midi, décision d'Alexandre)** : à finir **samedi 28 au soir**.
 1. ~~Grotte~~ (PR #147).
 2. **Retravailler la carte avec Alexandre** (il te guide en direct).
