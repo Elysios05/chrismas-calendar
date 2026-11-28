@@ -38,6 +38,8 @@ export type PieceDef = {
   id: string;
   bpm: number;
   nightBpm: number;
+  /** temps par mesure (défaut 4) : sert à caler les fondus enchaînés */
+  meter?: number;
   /** longueur de la boucle, en temps */
   beats: number;
   /** réglage de gain global (dB), calé pour viser ≈ -16 LUFS */

@@ -9,6 +9,7 @@
 import type * as ToneNS from "tone";
 import type { ZoneId } from "../core/contracts";
 import { churchBell } from "./instruments";
+import { equalPowerFade } from "./fade";
 import { makeImpulse } from "./runner";
 import { rng } from "./theory";
 import type { AudioIn, Instr, Tone } from "./types";
@@ -31,6 +32,9 @@ export class AmbienceRunner {
   readonly zone: ZoneId;
   readonly night: boolean;
   readonly fade: ToneNS.Gain;
+  /** Fondu en cours : cible (0 ou 1) et heure de fin */
+  target: 0 | 1 = 0;
+  fadeEnd = 0;
   private T: Tone;
   private nodes: Node[] = [];
   private sources: (ToneNS.Noise | ToneNS.LFO)[] = [];
@@ -289,16 +293,18 @@ export class AmbienceRunner {
     this.started = true;
     for (const s of this.sources) s.start(at);
     for (const g of this.gens) g.next += at;
-    const gain = this.fade.gain;
-    gain.setValueAtTime(0, at);
-    gain.linearRampToValueAtTime(1, at + Math.max(0.01, fadeIn));
+    this.fade.gain.setValueAtTime(0, at);
+    this.fadeTo(1, at, Math.max(0.01, fadeIn));
   }
 
   fadeOut(at: number, dur: number) {
-    const g = this.fade.gain;
-    g.cancelScheduledValues(at);
-    g.setValueAtTime(g.getValueAtTime(at), at);
-    g.linearRampToValueAtTime(0, at + dur);
+    this.fadeTo(0, at, dur);
+  }
+
+  /** Fondu à puissance constante vers 0 ou 1, réversible en cours de route */
+  fadeTo(target: 0 | 1, at: number, fullDur: number) {
+    this.target = target;
+    this.fadeEnd = equalPowerFade(this.fade.gain, target, at, fullDur);
   }
 
   /** Tempête de neige : vent fort partout */
