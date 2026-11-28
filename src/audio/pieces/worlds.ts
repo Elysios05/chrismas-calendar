@@ -214,6 +214,7 @@ const marcheGrid = bars([...C.JINGLE_CHORUS_GRID, ...C.JINGLE_VERSE_GRID], 4);
 
 const marche: PieceDef = {
   id: "marche",
+  meter: 3,
   bpm: 138,
   nightBpm: 112,
   beats: 128,

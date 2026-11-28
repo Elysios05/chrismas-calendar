@@ -14,7 +14,7 @@ import { AmbienceRunner } from "./ambience";
 import { GAMES } from "./pieces/games";
 import { JINGLES } from "./pieces/jingles";
 import { WORLDS } from "./pieces/worlds";
-import { PieceRunner } from "./runner";
+import { PieceRunner, runnerErrors } from "./runner";
 import { SfxBank, type SfxName } from "./sfx";
 import type { Tone } from "./types";
 
@@ -28,7 +28,11 @@ const FADE_GAME = 1.2;
 const LOOKAHEAD = 0.3;
 const TICK = 0.05;
 
-type Live = { key: string; runner: PieceRunner };
+type Live = { key: string; runner: PieceRunner; timer?: number };
+/** Fondu calé sur la prochaine mesure si elle arrive dans ce délai (s), sinon sur le prochain temps */
+const BAR_WAIT = 0.75;
+/** Queue de réverbération gardée après un fondu de sortie avant libération (s) */
+const MAX_TAIL = 3;
 
 export class SoundEngine implements SoundApi {
   private T: Tone | null = null;
@@ -52,10 +56,16 @@ export class SoundEngine implements SoundApi {
   private ambBus: ToneNS.Gain | null = null;
   private sfx: SfxBank | null = null;
   private amb: AmbienceRunner | null = null;
-  private ambFading: AmbienceRunner[] = [];
+  private ambFading: { runner: AmbienceRunner; timer: number }[] = [];
+  private tickId = -1;
   private current: Live | null = null;
   private fading: Live[] = [];
   private suspendTimer = 0;
+  private probe: AnalyserNode | null = null;
+  /** Dernier passage de l'horloge de programmation (performance.now) */
+  private lastTick = 0;
+  /** Exceptions rattrapées pendant la programmation des notes */
+  private errors = 0;
 
   constructor(opts: { autoUnlock?: boolean } = {}) {
     if (typeof window === "undefined") return;
@@ -202,12 +212,51 @@ export class SoundEngine implements SoundApi {
       this.sfxBus = new T.Gain(1).connect(this.master);
       this.ambBus = new T.Gain(1).connect(this.sfxBus);
       this.sfx = new SfxBank(T, this.sfxBus);
-      T.getContext().setInterval(() => this.tick(), TICK);
+      this.tickId = T.getContext().setInterval(() => this.tick(), TICK);
       this.applyVolume();
       this.apply();
       this.syncSuspend();
+      // filet de sécurité : si la musique devrait jouer mais que tout est à l'arrêt, on relance
+      window.setInterval(() => this.watchdog(), 1000);
+      raw.addEventListener("statechange", () => window.setTimeout(() => this.watchdog(), 50));
+      for (const ev of GESTURES) window.addEventListener(ev, () => this.watchdog(), true);
     });
     return this.starting;
+  }
+
+  /**
+   * État interne pour les tests automatiques : contexte, horloge, morceau courant,
+   * niveau de sortie (RMS mesuré sur ~40 ms à la sortie du limiteur).
+   */
+  debugState() {
+    const T = this.T;
+    if (!T || !this.master || !this.raw) return null;
+    if (!this.probe) {
+      this.probe = this.raw.createAnalyser();
+      this.probe.fftSize = 2048;
+      this.master.connect(this.probe);
+    }
+    const buf = new Float32Array(this.probe.fftSize);
+    this.probe.getFloatTimeDomainData(buf);
+    let sum = 0;
+    for (const x of buf) sum += x * x;
+    const now = T.immediate();
+    return {
+      ctx: this.raw.state,
+      tickAgoMs: Math.round(performance.now() - this.lastTick),
+      key: this.current?.key ?? null,
+      gain: this.current ? this.current.runner.fade.gain.getValueAtTime(now) : 0,
+      fading: this.fading.length,
+      errors: this.errors + runnerErrors.count,
+      rms: Math.sqrt(sum / buf.length),
+      audioTime: this.raw.currentTime,
+      wallTime: performance.now() / 1000,
+    };
+  }
+
+  /** Pour les tests : simule une interruption du système (contexte suspendu dans notre dos) */
+  debugInterrupt(): Promise<void> {
+    return this.raw?.suspend() ?? Promise.resolve();
   }
 
   /* ------------------------------ Interne ------------------------------- */
@@ -223,25 +272,65 @@ export class SoundEngine implements SoundApi {
     if (!T || !this.music) return;
     const key = this.desiredKey();
     if (this.current?.key === key) return;
-    const def = this.mood ? GAMES[this.mood] : WORLDS[this.zone];
-    const night = this.mood ? false : this.night;
     const fade = this.mood || this.current?.key.startsWith("jeu:") ? FADE_GAME : FADE_ZONE;
-    const at = T.immediate() + 0.05;
+    const now = T.immediate() + 0.05;
+    const old = this.current;
 
-    if (this.current) {
-      const old = this.current;
-      old.runner.fadeOut(at, fade);
-      this.fading.push(old);
-      const tail = (fade + old.runner.def.reverb.decay + 0.5) * 1000;
-      window.setTimeout(() => {
-        old.runner.dispose();
-        this.fading = this.fading.filter((f) => f !== old);
-      }, tail);
+    // Retour vers un morceau encore en train de s'éteindre (aller-retour rapide) :
+    // on inverse simplement son fondu, sans rien reconstruire ni couper.
+    const back = this.fading.find((f) => f.key === key);
+    let next: Live;
+    let at = now;
+    if (back) {
+      window.clearTimeout(back.timer);
+      this.fading = this.fading.filter((f) => f !== back);
+      back.runner.fadeTo(1, at, fade);
+      next = back;
+    } else {
+      const def = this.mood ? GAMES[this.mood] : WORLDS[this.zone];
+      const night = this.mood ? false : this.night;
+      // fondu calé sur la mesure (ou le temps) du morceau qu'on quitte
+      if (old && old.runner.target === 1) at = old.runner.nextBoundary(now, BAR_WAIT);
+      const runner = new PieceRunner(T, def, night, this.music);
+      runner.start(at, old ? fade : 1.5);
+      next = { key, runner };
     }
-    const runner = new PieceRunner(T, def, night, this.music);
-    runner.start(at, this.current ? fade : 1.5);
-    this.current = { key, runner };
+    if (old) this.retire(old, at, fade);
+    this.current = next;
+    this.limitFading(now);
     this.tick();
+  }
+
+  /** Fait sortir un morceau en fondu, puis le libère après sa queue de réverbération */
+  private retire(live: Live, at: number, fade: number) {
+    const T = this.T!;
+    live.runner.fadeTo(0, at, fade);
+    this.fading.push(live);
+    window.clearTimeout(live.timer);
+    const tail = live.runner.fadeEnd - T.immediate() + Math.min(MAX_TAIL, live.runner.def.reverb.decay) + 0.3;
+    live.timer = window.setTimeout(() => this.drop(live), Math.max(0, tail) * 1000);
+  }
+
+  private drop(live: Live) {
+    window.clearTimeout(live.timer);
+    live.runner.dispose();
+    this.fading = this.fading.filter((f) => f !== live);
+  }
+
+  /**
+   * Au plus un morceau en train de s'éteindre en plus du morceau courant :
+   * en défilant vite entre les mondes, on empilait des dizaines de réverbérations
+   * et d'instruments (cause du bug « la musique se fige puis s'arrête »).
+   * Le plus discret part en 0,2 s.
+   */
+  private limitFading(now: number) {
+    while (this.fading.length > 1) {
+      const quiet = this.fading.reduce((a, b) => (a.runner.fade.gain.getValueAtTime(now) <= b.runner.fade.gain.getValueAtTime(now) ? a : b));
+      this.fading = this.fading.filter((f) => f !== quiet);
+      quiet.runner.fadeTo(0, now, 0.2 / Math.max(0.05, quiet.runner.fade.gain.getValueAtTime(now)));
+      window.clearTimeout(quiet.timer);
+      quiet.timer = window.setTimeout(() => quiet.runner.dispose(), 600);
+    }
   }
 
   /** Bruitages du monde : fondu enchaîné quand on change de monde ou de jour/nuit */
@@ -250,17 +339,37 @@ export class SoundEngine implements SoundApi {
     if (!T || !this.ambBus) return;
     if (this.amb && this.amb.zone === this.zone && this.amb.night === this.night) return;
     const at = T.immediate() + 0.05;
-    if (this.amb) {
-      const old = this.amb;
-      old.fadeOut(at, FADE_ZONE);
-      this.ambFading.push(old);
-      window.setTimeout(() => {
-        old.dispose();
-        this.ambFading = this.ambFading.filter((a) => a !== old);
-      }, (FADE_ZONE + 6) * 1000);
+    const old = this.amb;
+    const back = this.ambFading.find((a) => a.runner.zone === this.zone && a.runner.night === this.night);
+    if (back) {
+      // aller-retour rapide : on inverse le fondu en cours
+      window.clearTimeout(back.timer);
+      this.ambFading = this.ambFading.filter((a) => a !== back);
+      back.runner.fadeTo(1, at, FADE_ZONE);
+      this.amb = back.runner;
+    } else {
+      this.amb = new AmbienceRunner(T, this.zone, this.night, this.ambBus, { storm: this.storm, wind: this.windAmount });
+      this.amb.start(at, FADE_ZONE);
     }
-    this.amb = new AmbienceRunner(T, this.zone, this.night, this.ambBus, { storm: this.storm, wind: this.windAmount });
-    this.amb.start(at, FADE_ZONE);
+    if (old) {
+      old.fadeOut(at, FADE_ZONE);
+      const tail = (old.fadeEnd - at + 2.5) * 1000;
+      const entry = { runner: old, timer: 0 };
+      entry.timer = window.setTimeout(() => {
+        old.dispose();
+        this.ambFading = this.ambFading.filter((a) => a !== entry);
+      }, tail);
+      this.ambFading.push(entry);
+    }
+    // au plus une ambiance en train de s'éteindre : la plus discrète part en 0,2 s
+    while (this.ambFading.length > 1) {
+      const g = (a: { runner: AmbienceRunner }) => a.runner.fade.gain.getValueAtTime(at);
+      const quiet = this.ambFading.reduce((a, b) => (g(a) <= g(b) ? a : b));
+      this.ambFading = this.ambFading.filter((a) => a !== quiet);
+      window.clearTimeout(quiet.timer);
+      quiet.runner.fadeTo(0, at, 0.2 / Math.max(0.05, g(quiet)));
+      window.setTimeout(() => quiet.runner.dispose(), 600);
+    }
   }
 
   /** Pendant un jeu, l'ambiance s'efface à moitié pour laisser la place */
@@ -277,12 +386,45 @@ export class SoundEngine implements SoundApi {
   private tick() {
     const T = this.T;
     if (!T) return;
+    this.lastTick = performance.now();
     const now = T.immediate();
-    this.current?.runner.pump(now + LOOKAHEAD, now);
-    // les morceaux qui s'éteignent continuent de jouer pendant leur fondu
-    for (const f of this.fading) f.runner.pump(now + LOOKAHEAD, now);
-    this.amb?.pump(now + LOOKAHEAD, now);
-    for (const a of this.ambFading) a.pump(now + LOOKAHEAD, now);
+    const h = now + LOOKAHEAD;
+    // une exception ne doit jamais remonter : elle arrêterait l'horloge de Tone pour de bon
+    const safe = (fn: () => void) => {
+      try {
+        fn();
+      } catch {
+        this.errors++;
+      }
+    };
+    if (this.current) safe(() => this.current!.runner.pump(h, now));
+    // les morceaux qui s'éteignent jouent pendant leur fondu, puis seule leur réverbération s'efface
+    for (const f of this.fading) if (now < f.runner.fadeEnd) safe(() => f.runner.pump(h, now));
+    if (this.amb) safe(() => this.amb!.pump(h, now));
+    for (const a of this.ambFading) if (now < a.runner.fadeEnd) safe(() => a.runner.pump(h, now));
+  }
+
+  /**
+   * Filet de sécurité (chaque seconde, à chaque geste et à chaque changement d'état du contexte) :
+   * si la musique devrait jouer mais que le contexte est suspendu/interrompu (iOS, surcharge),
+   * que l'horloge de programmation s'est arrêtée ou que le morceau courant est resté éteint,
+   * on relance tout seul — plus besoin de couper puis rallumer le son.
+   */
+  private watchdog() {
+    const T = this.T;
+    const raw = this.raw;
+    if (!T || !raw) return;
+    if (!this.enabled || document.visibilityState !== "visible") return;
+    if (raw.state !== "running") raw.resume().catch(() => {});
+    if (performance.now() - this.lastTick > 1000) {
+      const ctx = T.getContext();
+      ctx.clearInterval(this.tickId);
+      this.tickId = ctx.setInterval(() => this.tick(), TICK);
+      this.tick();
+    }
+    const cur = this.current?.runner;
+    const now = T.immediate();
+    if (cur && (cur.target !== 1 || (now > cur.fadeEnd + 0.5 && cur.fade.gain.getValueAtTime(now) < 0.9))) cur.fadeTo(1, now + 0.05, 1);
   }
 
   private applyVolume() {

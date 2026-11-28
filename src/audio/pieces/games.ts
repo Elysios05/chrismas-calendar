@@ -19,6 +19,7 @@ const calmGrid = bars(C.TANNENBAUM_GRID, 3);
 
 const calm: PieceDef = {
   id: "calm",
+  meter: 3,
   bpm: 80,
   nightBpm: 70,
   beats: 36,
@@ -83,6 +84,7 @@ const victoryGrid = bars([...C.WE_WISH_LAST_GRID, "G", "C", "D7", "G"], 3);
 
 const victory: PieceDef = {
   id: "victory",
+  meter: 3,
   bpm: 120,
   nightBpm: 104,
   beats: 24,
@@ -166,6 +168,7 @@ const cosyGrid = bars([...C.WE_WISH_GRID, ...C.WE_WISH_GRID], 3);
 
 const cosy: PieceDef = {
   id: "cosy",
+  meter: 3,
   bpm: 92,
   nightBpm: 80,
   beats: 48,

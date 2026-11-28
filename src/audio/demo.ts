@@ -130,5 +130,25 @@ root.querySelector<HTMLButtonElement>("#storm")!.onclick = (e) => {
   (e.currentTarget as HTMLButtonElement).textContent = `Tempête : ${storm ? "oui" : "non"}`;
 };
 
+/** Changements de monde en rafale (test du bug « la musique se fige ») puis relevés de l'état */
+async function stressWorlds(seq: ZoneId[], everyMs: number, waitMs: number) {
+  const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  await sound.unlock();
+  sound.setZone(seq[0], false);
+  const a = sound.debugState();
+  await wait(3000);
+  const b = sound.debugState();
+  for (const z of seq) {
+    sound.setZone(z, false);
+    await wait(everyMs);
+  }
+  const samples = [];
+  for (let t = 0; t < waitMs; t += 250) {
+    await wait(250);
+    samples.push(sound.debugState());
+  }
+  return { before: [a, b], samples };
+}
+
 // Accès pour l'automatisation (rendu des extraits)
-Object.assign(window, { __audio: { renderPiece, renderSfx, renderAmbience, renderJingle, stressSfx, wavBase64 } });
+Object.assign(window, { __audio: { renderPiece, renderSfx, renderAmbience, renderJingle, stressSfx, stressWorlds, wavBase64, interrupt: () => sound.debugInterrupt(), state: () => sound.debugState() } });

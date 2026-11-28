@@ -118,3 +118,13 @@ le correctif supprime le mécanisme en cause plutôt que le symptôme.
 **Attention captures** : un serveur Qualité tourne souvent déjà sur le port 4180 (copie `wt-qualite`) ; `npm run capture` le
 réutilise alors et photographie SA version. Lancer avec `QA_PORT=4191 npm run capture …` pour tester sa propre branche.
 **Reste** : que la Qualité confirme sur sa campagne complète (`qa:captures`).
+- **28 nov — bug « la musique se fige puis s'arrête en changeant de monde » (branche `audio/fondus-mondes`)** :
+  cause = chaque changement de monde construisait un nouveau morceau (instruments + réverbération à convolution de
+  plusieurs secondes, calculée sur le fil principal) sans réutiliser celui qui s'éteignait ; en défilant vite, 5–6 morceaux
+  et ambiances tournaient en même temps → moteur audio surchargé (horloge à 41 % du temps réel mesurée), qui bégaie puis
+  se fige ; sur mobile le contexte finit suspendu et seul « couper/rallumer » le relançait.
+  Correction : aller-retour = on inverse le fondu en cours (aucune reconstruction) ; au plus 1 morceau et 1 ambiance en
+  sortie ; réverbérations mises en cache ; exceptions rattrapées dans l'horloge ; filet de sécurité (chaque seconde,
+  à chaque geste, à chaque changement d'état) qui relance contexte, horloge et morceau courant.
+  Fondus : puissance constante (`fade.ts`), 2,5 s, calés sur la prochaine mesure (≤ 0,75 s) sinon le prochain temps
+  (`meter` optionnel dans `PieceDef`, 3 pour les valses). Test : `tests/e2e/audio-mondes.spec.ts`.

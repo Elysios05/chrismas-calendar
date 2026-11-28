@@ -5,6 +5,7 @@
  * peuvent se chevaucher pendant un fondu enchaîné.
  */
 import type * as ToneNS from "tone";
+import { equalPowerFade } from "./fade";
 import { rng } from "./theory";
 import type { AudioIn, Ev, Instr, PieceDef, Tone } from "./types";
 
@@ -12,6 +13,10 @@ import type { AudioIn, Ev, Instr, PieceDef, Tone } from "./types";
 export function makeImpulse(T: Tone, decay: number): ToneNS.ToneAudioBuffer {
   const ctx = T.getContext();
   const rate = ctx.sampleRate;
+  // calcul coûteux (des centaines de milliers d'échantillons) : fait une seule fois par réglage
+  const key = `${rate}:${decay}`;
+  const cached = IMPULSES.get(key);
+  if (cached) return new T.ToneAudioBuffer(cached);
   const len = Math.floor(rate * decay);
   const buf = ctx.createBuffer(2, len, rate);
   const rand = rng(7);
@@ -24,8 +29,14 @@ export function makeImpulse(T: Tone, decay: number): ToneNS.ToneAudioBuffer {
       data[k] = (rand() * 2 - 1) * Math.pow(1 - x, 2.2) * Math.exp(-3 * x) * fadeIn;
     }
   }
-  return new T.ToneAudioBuffer(buf);
+  const raw = buf as unknown as AudioBuffer;
+  IMPULSES.set(key, raw);
+  return new T.ToneAudioBuffer(raw);
 }
+const IMPULSES = new Map<string, AudioBuffer>();
+
+/** Nombre d'exceptions rattrapées en jouant des notes (diagnostic) */
+export const runnerErrors = { count: 0 };
 
 export class PieceRunner {
   readonly def: PieceDef;
@@ -41,6 +52,9 @@ export class PieceRunner {
   private idx = 0;
   private loop = 0;
   private rand = rng(42);
+  /** Fondu en cours : cible (0 ou 1) et heure de fin */
+  target: 0 | 1 = 0;
+  fadeEnd = 0;
 
   constructor(T: Tone, def: PieceDef, night: boolean, dest: AudioIn) {
     this.def = def;
@@ -113,17 +127,35 @@ export class PieceRunner {
     g.cancelScheduledValues(at);
     if (fadeIn > 0) {
       g.setValueAtTime(0, at);
-      g.linearRampToValueAtTime(1, at + fadeIn);
-    } else g.setValueAtTime(1, at);
+      this.fadeTo(1, at, fadeIn);
+    } else {
+      g.setValueAtTime(1, at);
+      this.target = 1;
+      this.fadeEnd = at;
+    }
+  }
+
+  /** Fondu à puissance constante vers 0 ou 1, réversible en cours de route */
+  fadeTo(target: 0 | 1, at: number, fullDur: number) {
+    this.target = target;
+    this.fadeEnd = equalPowerFade(this.fade.gain, target, at, fullDur);
   }
 
   fadeOut(at: number, dur: number) {
-    const g = this.fade.gain;
-    g.cancelScheduledValues(at);
-    g.setValueAtTime(g.getValueAtTime(at), at);
-    g.linearRampToValueAtTime(0, at + dur);
+    this.fadeTo(0, at, dur);
   }
 
+  /**
+   * Prochain point musical après `after` : début de mesure s'il arrive dans `maxWait` s,
+   * sinon le prochain temps. Sert à caler les fondus sur la musique.
+   */
+  nextBoundary(after: number, maxWait: number): number {
+    const meter = this.def.meter ?? 4;
+    const beats = (after - this.origin) / this.spb;
+    const bar = this.origin + Math.ceil(beats / meter) * meter * this.spb;
+    if (bar >= after && bar - after <= maxWait) return bar;
+    return Math.max(after, this.origin + Math.ceil(beats) * this.spb);
+  }
   /** Programme toutes les notes qui tombent avant `horizon` (s, horloge audio) */
   pump(horizon: number, now: number) {
     const evs = this.evs;
@@ -137,7 +169,12 @@ export class PieceRunner {
         if (slot) {
           // légère humanisation de la vélocité
           const v = e.v * slot.mult * (this.night ? 0.82 : 1) * (0.94 + this.rand() * 0.12);
-          slot.inst.play(time, e.n, Math.max(0.03, e.d * this.spb * 0.98), Math.min(1, v));
+          try {
+            slot.inst.play(time, e.n, Math.max(0.03, e.d * this.spb * 0.98), Math.min(1, v));
+          } catch {
+            // une note ratée ne doit jamais bloquer la suite du morceau
+            runnerErrors.count++;
+          }
         }
       }
       this.idx++;
