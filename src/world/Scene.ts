@@ -76,9 +76,13 @@ type BandeGrotte = { u: (gx: number, gy: number) => number; uMax: number; route:
 const PIED_LIBRE = 230;
 const TRANCHE_MS = 8;
 
-/** Issue #14 : on prépare d'avance ce qui est à moins d'un demi-écran, on détruit ce qui est à plus d'un écran */
-const ECRANS_AVANCE = 0.5;
-const ECRANS_GARDES = 1;
+/** Issue #14 : on prépare d'avance ce qui est à moins d'un écran et demi, on détruit au-delà de deux écrans et demi.
+ *  Sur téléphone la carte ne fait que ~3,6 écrans : presque tout reste dessiné, et un aller-retour rapide ne
+ *  redessine plus rien (avant : 0,5 et 1, les lots étaient détruits puis redessinés en urgence à l'écran). */
+const ECRANS_AVANCE = 1.5;
+const ECRANS_GARDES = 2.5;
+/** Temps passé dans un monde avant de l'annoncer (musique, nom du monde) */
+const ZONE_ANNONCE_MS = 450;
 /** Hauteur maximale d'un décor au-dessus de son pied (px) : sert à placer une tranche jamais dessinée.
  *  Large exprès : une tranche chargée un peu tôt ne coûte rien, une tranche qui apparaît en retard se voit.
  *  En développement, la console signale un décor plus haut que prévu. */
@@ -175,6 +179,9 @@ export class Scene {
   states = new Map<number, NodeState>();
   flakes: { s: Sprite; vy: number; ph: number; z: number }[] = [];
   zoneNow = -1;
+  /** Dernier monde annoncé à l'appli (`onZone`), et depuis quand on est dans `zoneNow` */
+  zoneAnnoncee = -1;
+  zoneDepuis = 0;
   light = 0;
   retirerNavigation: (() => void) | null = null;
   marcheScriptee = false;
@@ -497,7 +504,10 @@ export class Scene {
     const t0 = performance.now();
     // ce qui va entrer à l'écran passe avant tout le reste : sinon il serait dessiné d'un coup, à l'image près
     if (this.prechargement || this.aPrecharger.length) {
-      this.precharger(t0, Math.max(TRANCHE_MS, Math.min(50, this.app.ticker.deltaMS * 0.5)));
+      // pendant un défilement, des tranches courtes : une tranche longue sur un appareil lent ralentirait
+      // encore l'image suivante (cercle vicieux) ; à l'arrêt, on rattrape plus vite
+      const defile = t0 - this.reposScroll.depuis < 400;
+      this.precharger(t0, defile ? TRANCHE_MS : Math.max(TRANCHE_MS, Math.min(50, this.app.ticker.deltaMS * 0.5)));
     } else if (this.pending) {
       this.stepPending();
       this.enCours.calculMs += performance.now() - t0;
@@ -1787,7 +1797,13 @@ export class Scene {
     const za = ZONES[zm.a], zb = ZONES[zm.b];
     const lerp = (a: number, b: number) => a + (b - a) * zm.t;
     const zi = zm.t < 0.5 ? zm.a : zm.b;
-    if (zi !== this.zoneNow) { this.zoneAvant = this.zoneNow; this.zoneNow = zi; this.cb.onZone(zi); }
+    if (zi !== this.zoneNow) { this.zoneAvant = this.zoneNow; this.zoneNow = zi; this.zoneDepuis = performance.now(); }
+    // on n'annonce le monde qu'une fois qu'on s'y arrête : chaque annonce reconstruit la musique et
+    // l'ambiance (lourd), et un défilement rapide traverse plusieurs frontières en une seconde
+    if (zi !== this.zoneAnnoncee && (this.zoneAnnoncee < 0 || performance.now() - this.zoneDepuis > ZONE_ANNONCE_MS)) {
+      this.zoneAnnoncee = zi;
+      this.cb.onZone(zi);
+    }
     // aurores boréales, seulement au pôle Nord : rubans glissés entre le sol et le décor (aurora.ts)
     const polarForce = (ZONES[zm.a].id === "pole-nord" ? 1 - zm.t : 0) + (ZONES[zm.b].id === "pole-nord" ? zm.t : 0);
     const caveForce = (ZONES[zm.a].id === "grotte" ? 1 - zm.t : 0) + (ZONES[zm.b].id === "grotte" ? zm.t : 0);
