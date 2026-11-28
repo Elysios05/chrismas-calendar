@@ -660,3 +660,24 @@ Style des montagnes, palette de chaque monde, densité du décor, look de Pingou
   - PR #157 ouverte (brouillon).
   - **Prochaine étape** : retours d'Alexandre sur les captures (densité, placement du carrousel), puis options B
     (relecture) ou C (performance téléphone) de #29 — surveiller la perf avec les ~60 habitants de plus.
+
+- 28 nov — **saccades au défilement rapide sur téléphone** (priorité 1 du brief), branche `monde/fluidite-defilement` :
+  - **Mesure** (banc dans mon brouillon, inspiré de `tests/qa/perf.mjs` : 390×844, CPU ×4, rendu réduit, aller-retours
+    rapides, profil CPU par fonction sur un build non minifié) :
+    - **cause n° 1 : l'audio** — `sound.setZone` reconstruit musique + ambiance (réverbérations `makeImpulse` +
+      `Convolver`) à chaque frontière : 34 % du fil principal, 100 à 700 ms bloqués par frontière, même son coupé.
+      Hors de mon dossier → **issue #160** (cache des réponses impulsionnelles, réverbération partagée).
+    - **cause n° 2 : le monde** — un demi-écran seulement préparé d'avance et tout lot à plus d'un écran détruit :
+      chaque aller-retour redessinait des lots en urgence (`chargerMaintenant` ~12 %), et la tranche de préparation
+      montait à 50 ms quand l'appareil ramait.
+  - **Corrections** (`Scene.ts`, décisions techniques) : `onZone` n'est appelé qu'après **450 ms** dans un monde
+    (`ZONE_ANNONCE_MS`) ; `ECRANS_AVANCE` 0,5 → 1,5 et `ECRANS_GARDES` 1 → 2,5 (sur téléphone presque toute la carte
+    reste dessinée, et le tas JS ne grossit pas : 246–268 → 215–222 Mo, moins de destructions) ; tranches de
+    préparation de 8 ms pendant un défilement.
+  - **Résultats** : CPU ×1, reconstructions audio pendant un aller-retour rapide 14 → 0 (2,5–3,2 s bloquées → 0) ;
+    CPU ×4, JS par image P95 147–184 → 56–71 ms, max 184–209 → 77–96 ms, plus aucun lot dessiné en urgence.
+    Il reste le rendu PixiJS (~20 %, normal). Résolution déjà plafonnée à 2 (`App.tsx`).
+  - Vérifié : build, oxlint, `npm run capture -- --jour=18` (nom du monde correct), 0 erreur console.
+  - Pas besoin de plafonner la vitesse de défilement (option 1 d'Alexandre) pour l'instant : à revoir sur son téléphone.
+  - **Prochaine étape** : retour d'Alexandre sur son téléphone ; suivre #160 (la saccade à l'arrêt dans un nouveau
+    monde vient de l'audio).
