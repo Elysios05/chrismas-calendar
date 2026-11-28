@@ -4,6 +4,14 @@
 **Dossier** : `src/audio/`. Implémente `SoundApi` (`src/core/contracts.ts`).
 
 ## À faire
+**🔸 À faire, priorité basse (Alexandre, 28 nov, 17 h 30)** : depuis la PR #159, il reste parfois de légers craquements pendant un défilement rapide (« minime »).
+- **D'abord** : vérifier si ça disparaît après la correction de fluidité du Monde (le processeur du téléphone est saturé par le rendu).
+- **Sinon, pistes** :
+  - rampes de gain de 5 à 10 ms sur tous les changements de volume ou de filtre ;
+  - `latencyHint: "playback"` sur mobile ;
+  - moins de voix simultanées pendant un fondu ;
+  - limiteur en sortie.
+
 1. Moteur : démarrage au premier geste (contrainte des navigateurs), volume, coupure, fondus enchaînés.
 2. Une ambiance par monde (montagnes : boîte à musique aérienne ; village : clochettes et accordéon ; lac : nappes douces ;
    marché : valse joyeuse ; grotte : glassy, réverbérée ; pôle Nord : grand thème final), variantes nuit.
