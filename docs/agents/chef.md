@@ -118,6 +118,7 @@ Ce qui ne suit pas d'un compte à l'autre : les conversations, les agents en cou
 | 30 nov | Mise en ligne finale |
 
 ## Journal
+- 30 nov, 23 h 40 : invitation déjà utilisée → « Aller à la connexion » rouvre `?salon=` (test salons : 44). Fonction `salons` redéployée par Alexandre. **Alexandre confirme : tout fonctionne** (Flavie connectée, écran d'accueil OK).
 - 30 nov, 23 h : bug « l'appli de l'écran d'accueil s'ouvre sur la création » (Flavie, iPhone) corrigé et déployé : `?salon=` gardé dans l'adresse, plus de `start_url` dans le manifeste, champ « coller ton lien » dans « J'ai déjà un calendrier ». Test salons : 43 vérifications.
 - 30 nov : reprise ; vérifications d'ouverture (build, jour 1, e2e, migrations) ; PR #158 fusionnée ; test du jour 3 corrigé ; #162 ouvert ; PP TikTok ; vidéos 6–8 lancées.
 - 26 nov (19 h 45) : **Supabase branché** (projet `idjyuhrrlopjdttbjjej`, eu-west-1) : migrations 0001–0004 appliquées (intégration GitHub), fonctions `salons` et `rappel-veille` déployées (sans vérif JWT), tâches pg_cron des rappels créées, secrets des fonctions et secrets GitHub posés par Alexandre, réglages Auth/Realtime faits. Testé depuis la base (pg_net) : `salons` et `rappel-veille` répondent. Dépôt passé en public, GitHub Pages réactivé, historique réécrit sans liens de session. Reste : Brevo (mot de passe oublié), checklist §11 avec deux appareils, import du contenu d'Alexandre & Flavie dans leur salon.
