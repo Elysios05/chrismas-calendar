@@ -86,31 +86,27 @@ Tout ce qu'il faut est dans le dépôt : rien n'est à aller chercher dans une c
 6. Surveillance des tickets : seulement si Alexandre la demande (rythme à lui demander, 15 min par défaut).
 Ce qui ne suit pas d'un compte à l'autre : les conversations, les agents en cours, les rappels programmés, la mémoire.
 
-## Où on en est (24 nov)
-- `main` à jour au 20 nov (dernier : PR #73). **Aucune PR ouverte.** Rien n'a avancé du 20 au 24 : limite
-  d'utilisation hebdomadaire atteinte le 20.
-- Fait : monde complet et vivant (6 mondes, animaux et personnages animés avec sons, aurores, fin de carte, cadeaux
-  lisibles, icône Pingou), connexion, fenêtres des cases, éditeur de case préparée, rappels (non testés en vrai),
-  réglages, course, écran du 24, souvenirs PDF, hors ligne, outillage temps réel (`joinLive`), audio complet,
-  tests e2e (42 OK) + accessibilité, commande commune `npm run capture`.
-- **Jeux faits : 1, 2, 7, 11, 15, 17.** **Restent 12** : 10, 22 (score) ; 5, 6, 13, 18, 21 (en direct) ; 3, 19
-  (photo) ; 9 (dessin) ; 14, 23 (synchro). C'est le gros du travail restant.
-- **En cours, non terminé** : Audio sur #68 (exceptions Tone.js), branche `audio/tone-exceptions`, dernier commit
-  « travail en cours » **non vérifié** (build et captures à refaire) → relancer l'Audio (`opus`) avec : reprendre
-  la branche, vérifier, finir, `npm run capture -- --jour=9 --appareils=mobile` sans erreur Tone, PR.
-- Monde : #10, #12, #14, #23, #61 (+ #11/#42 en grande partie faits, à vérifier puis fermer). Interface : #51 (en-tête).
-- **Jamais testé en vrai** : Supabase (Alexandre doit créer le projet en suivant `docs/supabase.md`), notifications,
-  vrais téléphones.
-- **Modèles : on garde le fonctionnement actuel** (choix par tâche, voir « Système de travail ») — décision d'Alexandre le 24 nov.
-- **Coupes refusées par Alexandre le 24 nov : on ne coupe rien.** Les 12 jeux restants gardent leur forme prévue
-  (pas de tour par tour à la place du direct) ; #61, #12, #10 restent à faire. Surveillance des tickets : seulement
-  à sa demande. Estimation : ~40 tâches, ~50–100 $ au tarif API, environ une limite hebdomadaire.
-- **Répartition confirmée le 24 nov** : Alexandre pilote lui-même **Monde, Jeux, Interface** ; le chef gère
-  **Backend, Audio, Qualité** en arrière-plan et fait lui-même tout le git (fusions, push sur main ;
-  autorisations dans `.claude/settings.json`).
-- 24 nov (23 h 30) : PR #74 (Backend, préparation du 27 : guide, photos figées, rappels de test) **fusionnée**.
-  En cours : Audio (`opus`) sur #68 ; Qualité (`sonnet`) `qualite/a11y-e2e-reprise` (#34, état des lieux, tests des jeux faits).
-  Ticket #75 (Interface) : message d'erreur de connexion trop générique, à faire avant le 27.
+## Où on en est (30 nov, 19 h) — veille de l'ouverture
+- `main` : tout est fusionné (dernières PR #158 marketing, #161 fluidité). Site en ligne (GitHub Pages, dernier
+  déploiement réussi). **Les 18 jours de jeux sont branchés** (1, 2, 3, 5, 6, 7, 9, 10, 11, 13, 14, 15, 17, 18, 19,
+  21, 22, 23) ; salons ouverts au public ; sécurité (audit du 27), page Confidentialité, suppression, ménage du 31 janvier.
+- **Vérifié le 30 nov** : build OK ; jour 1 à 7 h 05 : la case 1 (quiz) s'ouvre sans erreur ; e2e calendrier + jeux
+  sur téléphone : 29/31 OK. Le jour 3 échouait à cause d'une image de test corrompue (corrigé, repasse). Le **jour 21**
+  (sapin) a un vrai bug d'affichage sur téléphone → **#162** (Jeux, avant le 21 déc).
+  Supabase : les migrations **0005 à 0007 sont appliquées** (sondage des fonctions SQL avec la clé publique).
+- **À faire par Alexandre (comptes Supabase / GitHub, invisibles d'ici)** :
+  1. Supabase → Edge Functions : vérifier que `salons` a été redéployée **après le 28 nov** (actions `supprimer`,
+     `fin-saison`) ; sinon `supabase functions deploy salons --no-verify-jwt`.
+  2. Secrets des Edge Functions : `CRON_SECRET` présent ; coffre : `project_url`, `rappel_cron_secret`.
+  3. Réglages du dépôt → Variables : `VITE_CONTACT` (et `VITE_LIEN_DON` si voulu), puis relancer le déploiement.
+  4. Avant le 31 janvier seulement : si votre salon n'est pas le salon d'origine (`legacy_salon_id`),
+     `update public.salons set garder = true where id = '<id>'`.
+- **Après le 1er déc** : #160 (Audio : ne rien construire quand le son est coupé, craquements), #128 (serveur e2e),
+  #162 (sapin), nettoyage du test `saitSupprimer`. Ne pas lancer de captures pendant une suite e2e (le serveur
+  de test tombe : « connexion refusée » en cascade).
+- **Marketing** : photo de profil TikTok faite (Pingou, 2 variantes, hors dépôt) ; vidéos 6 « case 1 », 7 « 3 jeux à
+  distance », 8 « pôle Nord la nuit » en cours (branche `marketing/videos-6-8`). Lien en bio :
+  https://elysios05.github.io/chrismas-calendar/ (page de création).
 
 ## Échéancier
 | Date | Jalon |
@@ -122,6 +118,7 @@ Ce qui ne suit pas d'un compte à l'autre : les conversations, les agents en cou
 | 30 nov | Mise en ligne finale |
 
 ## Journal
+- 30 nov : reprise ; vérifications d'ouverture (build, jour 1, e2e, migrations) ; PR #158 fusionnée ; test du jour 3 corrigé ; #162 ouvert ; PP TikTok ; vidéos 6–8 lancées.
 - 26 nov (19 h 45) : **Supabase branché** (projet `idjyuhrrlopjdttbjjej`, eu-west-1) : migrations 0001–0004 appliquées (intégration GitHub), fonctions `salons` et `rappel-veille` déployées (sans vérif JWT), tâches pg_cron des rappels créées, secrets des fonctions et secrets GitHub posés par Alexandre, réglages Auth/Realtime faits. Testé depuis la base (pg_net) : `salons` et `rappel-veille` répondent. Dépôt passé en public, GitHub Pages réactivé, historique réécrit sans liens de session. Reste : Brevo (mot de passe oublié), checklist §11 avec deux appareils, import du contenu d'Alexandre & Flavie dans leur salon.
 - 25 nov (12 h 45) : PR #85 (contrat des salons + démo) fusionnée, annoncée sur #84 ; #59 → option A (mot de passe obligatoire à la 1re connexion). Backend (lot 2 Supabase, `opus`) et Qualité (sélecteurs `.entete`, `sonnet`) relancés après la limite des 5 h. Reste dans les briefs : `DayWindow` doit remplir `ctx.content` et `ctx.prenoms` (Interface).
 - 25 nov (0 h 30) : décision « salons » (`docs/salons.md`, #84) ; Backend lancé sur le contrat `SalonApi` + DemoBackend.
