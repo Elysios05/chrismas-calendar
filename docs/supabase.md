@@ -342,6 +342,9 @@ L'ID du projet est le morceau `abcdefgh` de `https://abcdefgh.supabase.co`.
    entre chevrons** (l'URL du projet et ton `CRON_SECRET`, sans les `< >`) → **Run**.
 
 Deux tâches sont créées : `rappel-veille` (18 h et 19 h UTC) et `relance-veille` (20 h 30 et 21 h 30 UTC).
+La migration `0008_rappel_matin.sql` ajoute une 3e tâche, `matin-case-du-jour` (6 h 05 et 7 h 05 UTC = 7 h 05 à Paris) :
+chaque matin du 1er au 24 décembre, la case du jour est annoncée à tous les appareils abonnés (même fonction `rappel-veille`,
+appelée avec `{ "kind": "matin" }`, mêmes secrets du coffre). Test : `select * from public.matin_targets(5);`
 La base ne répond qu'à 20 h et 22 h 30 **heure de Paris**, ce qui gère tout seul l'heure d'hiver et l'heure
 d'été. (Si tu changes `reminder_hour` ou `followup_time` dans `app_settings`, change aussi ces horaires.)
 Tu avais déjà lancé ce script avant la relance ? Relance-le simplement : il est ré-exécutable.
