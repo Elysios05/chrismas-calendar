@@ -48,7 +48,7 @@ Besoin d'une option du site ou de `npm run capture` → le noter ci-dessous (le 
 - `5-copine` (+ `-musique`, planche) : POV écrit « Regardez ce que mon copain m'a fait 🥹 » → lettre, « je pleure 😭 », photo-souvenir, jeux, nuit + bulles de message, fin « Fais-le pour ta moitié. » (`montage/src/videos/Copine.tsx`, aucun nouveau rush).
 - Adresse de la carte de fin : une seule source `montage/src/lien.ts` (défaut vide = « Lien en bio 👆 »), ou `LIEN_SITE=… npm run rendre` ; vidéos 1 à 4 re-rendues sans adresse GitHub. Reste : relecture critique `video-design` complète non faite (arrêt anticipé, quota), choix du domaine par Alexandre.
 
-### 30 nov — vidéos 6 à 8 (branche `marketing/videos-6-8`)
+### 30 nov — vidéos 6 à 8 (branche `marketing/videos-6-8`, PR #163)
 - Sujets validés par Alexandre (via le chef) : `6-case1` (S5, à poster le 1er déc), `7-trois-jeux` (S8 : luge, attrape-flocons,
   tri des cadeaux ; accroche « 3 jeux pour jouer à deux quand t'es à 800 km », formule générique), `8-pole-nord` (ambiance).
 - Rendus (`docs/marketing/videos/`, + `-musique` et planches) : 6-case1 15,1 s · 7-trois-jeux 20,6 s · 8-pole-nord 15,1 s,
