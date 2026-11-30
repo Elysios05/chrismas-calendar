@@ -67,7 +67,7 @@ test("jour 2 : la luge se joue jusqu'à la fin (arrivée ou dernier choc)", asyn
 });
 
 // PNG 8×8 rouge, pour « prendre » la photo du défi du jour 3 sans caméra
-const PNG_ROUGE = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAEklEQVR4nGP4z8CAFTEMLQkAjVr/ARnBGkoAAAAASUVORK5CYII=", "base64");
+const PNG_ROUGE = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAIAAABLbSncAAAAEUlEQVR4nGO4aeqNFTEMLQkA1zdWQWB8/cYAAAAASUVORK5CYII=", "base64");
 
 test("jour 3 : le défi photo se joue jusqu'au bout (photo, légende, devinette)", async ({ page }) => {
   test.setTimeout(300_000);
