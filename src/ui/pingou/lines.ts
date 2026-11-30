@@ -11,6 +11,8 @@
  *  - il ne dit jamais « Alexandre » et « Flavie » à la place de l'autre : on passe par les prénoms en paramètre.
  */
 
+import { PLANNING, type DayKind } from "../../data/planning";
+
 export type Expression = "neutre" | "content" | "surpris" | "triste" | "clin";
 
 /** Une bulle : du texte, et l'expression de Pingou pendant qu'il la dit. */
@@ -80,6 +82,24 @@ export const PINGOU_LOGIN = {
 /* ------------------------------------------------------------------ */
 
 export const PINGOU_ROUTE = {
+  /** Première visite : le programme du jour (titre du planning + une phrase selon le type d'activité) */
+  programme: (jour: number, autre: string, dejaOuverte: boolean): PingouLine[] => {
+    const p = PLANNING.find((x) => x.day === jour);
+    if (!p) return [`Aujourd'hui c'est la case ${jour}. Touche le cadeau qui brille ✨`];
+    if (dejaOuverte) return [`La case ${jour} est déjà ouverte : ${p.emoji} ${p.title}. Tu peux y retourner quand tu veux.`];
+    const conseil: Record<DayKind, PingouLine> = {
+      jeu: "Un petit jeu, quand tu veux. Touche le cadeau qui brille ✨",
+      score: { text: `Fais ton meilleur score… et ${autre} devra le battre 😏`, face: "clin" },
+      photo: `Tu prends ta photo, ${autre} prend la sienne, et vous les découvrez ensemble 📷`,
+      prepare: { text: jour === 24 ? `C'est ${autre} qui l'a remplie. Et ce soir, le traîneau s'envole 🌟`
+        : `C'est ${autre} qui l'a remplie. Touche le cadeau qui brille 💌`, face: "content" },
+      direct: { text: `C'est à deux, en même temps : fixez-vous une heure avec ${autre} 🕐 (sinon, ça se joue aussi chacun son tour).`, face: "clin" },
+      differe: `Chacun son tour, à son rythme : ${autre} découvrira ton dessin en passant ✏️`,
+      synchro: `Chacun chez soi mais en même temps : calez-vous une heure avec ${autre} 🕐`,
+    };
+    const titre = p.kind === "prepare" ? (jour === 24 ? "la toute dernière case, préparée rien que pour toi" : "une case préparée rien que pour toi") : p.title;
+    return [{ text: `Aujourd'hui, case ${jour} : ${p.emoji} ${titre} !`, face: "content" }, conseil[p.kind]];
+  },
   caseVerrouillee: (jour: number): PingouLine[] => [
     pick([
       { text: `Hé, pas si vite ! Celle-là s'ouvre le ${jour} décembre.`, face: "surpris" } as const,

@@ -211,7 +211,7 @@ function Calendar({ backend, me }: { backend: BackendApi; me: Who }) {
     setLines([
       `Coucou ${prenoms[me]} ! C'est moi, Pingou 🐧`,
       ...(waiting.length > 1 ? PINGOU_ROUTE.caseEnRetard(waiting[0]) : []),
-      `Aujourd'hui c'est la case ${Math.min(24, today)}. Touche le cadeau qui brille ✨`,
+      ...PINGOU_ROUTE.programme(Math.min(24, today), prenoms[partner], progress[me].opened.includes(Math.min(24, today))),
     ]);
     // une seule fois au chargement
     // eslint-disable-next-line react-hooks/exhaustive-deps
