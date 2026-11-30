@@ -131,6 +131,33 @@ Légende : *(CTA)* = appel à l'action. Les hashtags sont à adapter depuis la s
 - **Légende** : `Tag ta moitié 👇 #couplealadistance #ldr #jeuxencouple #webgame #chrismascalendar`
 - **À préparer** : les captures de ces trois jeux **en cours de partie** ne sont pas faites (`npm run capture -- --case=N` photographie la carte de la case, pas le jeu lui-même). À filmer en mode démo avec un enregistrement d'écran (taille téléphone), ou à demander à la Qualité (issue) une option de capture « jeu ouvert ».
 
+## S9 — Vidéo montée `6-case1` « Case 1 ouverte » (S5 filmé) — 1er déc
+**Fichiers** `videos/6-case1.mp4` (sans musique : poser un son léger de TikTok) ou `videos/6-case1-musique.mp4` (morceau « montagnes » du site) · ≈ 15 s
+**Déroulé** : « 1er décembre. Première case. » sur la case 1 qu'on touche → la case s'ouvre → le quiz « Est-ce que tu me connais ? » joué → « Et tu avances sur la route » (les montagnes) → « Il n'est pas trop tard : les cases passées se rattrapent. » → carte de fin.
+**Légende prête à coller** :
+
+```
+Jour 1 ✅ Première case, premier quiz : est-ce que tu me connais vraiment ? 🎁 Il n'est pas trop tard, les cases passées se rattrapent (lien en bio) #calendrierdelavent #couplealadistance #ldr #noel #avent #quizcouple
+```
+
+## S10 — Vidéo montée `7-trois-jeux` « 3 jeux à faire à distance » (S8 filmé) — 17 déc (ou avant)
+**Fichiers** `videos/7-trois-jeux.mp4` / `videos/7-trois-jeux-musique.mp4` (morceau « action » du site) · ≈ 21 s
+**Déroulé** : « 3 jeux pour jouer à deux quand t'es à 800 km » (formule générique) → une case s'ouvre → 1. La descente en luge (case 2) → 2. Attrape-flocons dans la tempête (case 10) → 3. Le tri des cadeaux à l'atelier des lutins (case 22) → « Chacun joue chez soi… et bat le score de l'autre. » → « Tag ta moitié. »
+**Légende prête à coller** :
+
+```
+3 jeux pour jouer à deux même à distance 🛷❄️🎁 Chacun joue chez soi, et bat le score de l'autre. Tag ta moitié 👇 #couplealadistance #ldr #jeuxencouple #calendrierdelavent #noel #webgame
+```
+
+## S11 — Vidéo montée `8-pole-nord` « Le pôle Nord la nuit » (ambiance) — mi-déc., le soir
+**Fichiers** `videos/8-pole-nord.mp4` (sans musique : un son doux / piano de TikTok) ou `videos/8-pole-nord-musique.mp4` (morceau « pôle Nord, nuit » du site) · ≈ 15 s
+**Déroulé** : « Le pôle Nord, la nuit. » sous les aurores → le village du Père Noël → les lutins au travail → la fabrique de jouets → « Le 24, le traîneau s'envole. » → carte de fin.
+**Légende prête à coller** :
+
+```
+Le pôle Nord, la nuit ✨ Le dernier monde de notre calendrier de l'Avent : le 24, le traîneau s'envole 🛷 (lien en bio) #calendrierdelavent #noel #cozy #couplealadistance #ldr #aurore
+```
+
 ---
 
 ## Récapitulatif
@@ -145,5 +172,8 @@ Légende : *(CTA)* = appel à l'action. Les hashtags sont à adapter depuis la s
 | S6 | 2 déc | J'ai embauché 7 IA | C | non (écran GitHub) |
 | S7 | 8 déc | Comment 7 IA se parlent | C | non (écran GitHub) |
 | S8 | 17 déc | 3 jeux à deux | A | oui, mais demande des enregistrements de jeux |
+| S9 | 1er déc | Case 1 ouverte (vidéo `6-case1`) | A | vidéo montée prête |
+| S10 | 17 déc | 3 jeux à distance (vidéo `7-trois-jeux`) | A | vidéo montée prête |
+| S11 | mi-déc. | Le pôle Nord la nuit (vidéo `8-pole-nord`) | A | vidéo montée prête |
 
 **Ordre de tournage conseillé** : S1 (immédiat, la vidéo `demo-vertical.mp4` en est la base), S2, S4.

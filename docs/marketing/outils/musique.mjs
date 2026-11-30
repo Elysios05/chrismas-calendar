@@ -20,6 +20,8 @@ const MORCEAUX = {
   "musique-surprise": ["cosy", false, 34],
   "musique-monde": ["marche", false, 34],
   "musique-jeux": ["action", false, 34],
+  "musique-case1": ["montagnes", false, 34], // le monde de la case 1 : léger et joyeux
+  "musique-pole": ["pole-nord", true, 34], // le pôle Nord, version nuit
 };
 /** bruitages du site utilisés au montage (chacun commence 0,2 s après le début du fichier) */
 const SFX = ["whoosh", "pop", "open", "tap", "notify", "win", "jingle", "unlock", "good"];

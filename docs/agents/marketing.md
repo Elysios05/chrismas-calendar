@@ -18,7 +18,7 @@ Besoin d'une option du site ou de `npm run capture` → le noter ci-dessous (le 
 
 ## Outils (voir `docs/marketing/montage/README.md`)
 - `docs/marketing/outils/filmer.mjs` : tournage image par image du site (ticker PixiJS piloté → fluide même sous
-  SwiftShader). Plans : `zones`, `monde`, `surprise`, `case` (`--jour=N`), `makingof`. `--propre` = sans texte,
+  SwiftShader). Plans : `zones` (`--seulement=pole`), `monde`, `surprise`, `case` (`--jour=N` ; au jour 22, pilote du tri des cadeaux), `makingof`. `--propre` = sans texte,
   avec `marques.json` (images clés).
 - `docs/marketing/outils/rushes.mjs`, `musique.mjs`, `rendre.mjs` ; montage Remotion dans `docs/marketing/montage/`.
 - **Tout refaire : `cd docs/marketing/montage && npm install && npm run videos`** (≈ 45 min).
@@ -47,6 +47,22 @@ Besoin d'une option du site ou de `npm run capture` → le noter ci-dessous (le 
 ### 28 nov (soir) — vidéo 5 « copine » et adresse paramétrable (branche `marketing/video-copine`)
 - `5-copine` (+ `-musique`, planche) : POV écrit « Regardez ce que mon copain m'a fait 🥹 » → lettre, « je pleure 😭 », photo-souvenir, jeux, nuit + bulles de message, fin « Fais-le pour ta moitié. » (`montage/src/videos/Copine.tsx`, aucun nouveau rush).
 - Adresse de la carte de fin : une seule source `montage/src/lien.ts` (défaut vide = « Lien en bio 👆 »), ou `LIEN_SITE=… npm run rendre` ; vidéos 1 à 4 re-rendues sans adresse GitHub. Reste : relecture critique `video-design` complète non faite (arrêt anticipé, quota), choix du domaine par Alexandre.
+
+### 30 nov — vidéos 6 à 8 (branche `marketing/videos-6-8`, PR #163)
+- Sujets validés par Alexandre (via le chef) : `6-case1` (S5, à poster le 1er déc), `7-trois-jeux` (S8 : luge, attrape-flocons,
+  tri des cadeaux ; accroche « 3 jeux pour jouer à deux quand t'es à 800 km », formule générique), `8-pole-nord` (ambiance).
+- Rendus (`docs/marketing/videos/`, + `-musique` et planches) : 6-case1 15,1 s · 7-trois-jeux 20,6 s · 8-pole-nord 15,1 s,
+  toutes entre 3,4 et 4,9 Mo. Montages : `montage/src/videos/Case1.tsx`, `TroisJeux.tsx`, `PoleNord.tsx`.
+- Nouveaux rushes : `tri` (case 22, 10 s) et `pole` (plan du pôle de nuit, 7 s). `filmer.mjs` : garde toutes les applis
+  PixiJS (`__apps`), **pilote du tri** (lit la sorte du paquet de tête dans la scène du jeu, le porte à la souris jusqu'à
+  la bonne hotte : aucun faux tri), marge de `clock.pauseAt` (plantait sur une page lente), et le plan `zones` attend la
+  reconstruction de la palette de nuit (avant : pôle/grotte « nuit » = simple voile mauve ; les vidéos 2 et 4 en
+  profiteront au prochain `npm run videos`).
+- Musique : `musique.mjs` rend aussi `musique-case1` (morceau « montagnes ») et `musique-pole` (« pole-nord », nuit).
+- Textes ajoutés de mon chef (à faire valider) : pastille « Case du 1er décembre », « Une case, un jeu. », « Les lutins au
+  travail », carte de fin du pôle « Offre-le à ta moitié. » (reprise de la vidéo 2). Légendes prêtes : `scripts-tiktok.md` S9–S11.
+- Points faibles connus : le tri filmé est clairsemé en début de partie (le tapis accélère après 30 s) ; dans
+  `8-pole-nord`, les lutins sont petits à l'écran.
 
 ### Décisions à demander à Alexandre (via le chef)
 - Les textes des vidéos (accroches, « Offre-le à ta moitié », « même à 800 km ») et le choix des morceaux.
