@@ -118,6 +118,7 @@ Ce qui ne suit pas d'un compte à l'autre : les conversations, les agents en cou
 | 30 nov | Mise en ligne finale |
 
 ## Journal
+- 30 nov, minuit : Pingou annonce le programme du jour (en ligne) ; notification de 7 h (migration 0008 + `rappel-veille` kind « matin ») fusionnée — **à appliquer par Alexandre** (SQL Editor + redéploiement de `rappel-veille`, 2 fichiers) : la migration ne s'applique pas toute seule ; lien Ko-fi par défaut dans `deploy.yml` (en ligne).
 - 30 nov, 23 h 40 : invitation déjà utilisée → « Aller à la connexion » rouvre `?salon=` (test salons : 44). Fonction `salons` redéployée par Alexandre. **Alexandre confirme : tout fonctionne** (Flavie connectée, écran d'accueil OK).
 - 30 nov, 23 h : bug « l'appli de l'écran d'accueil s'ouvre sur la création » (Flavie, iPhone) corrigé et déployé : `?salon=` gardé dans l'adresse, plus de `start_url` dans le manifeste, champ « coller ton lien » dans « J'ai déjà un calendrier ». Test salons : 43 vérifications.
 - 30 nov : reprise ; vérifications d'ouverture (build, jour 1, e2e, migrations) ; PR #158 fusionnée ; test du jour 3 corrigé ; #162 ouvert ; PP TikTok ; vidéos 6–8 lancées.
