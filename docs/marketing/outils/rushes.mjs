@@ -25,7 +25,7 @@ export const RUSHES = {
   luge: ["case", "--jour=2", "--duree=6"],
   flocons: ["case", "--jour=10", "--duree=6"],
   quiz: ["case", "--jour=1", "--duree=7"],
-  tri: ["case", "--jour=22", "--duree=6"],
+  tri: ["case", "--jour=22", "--duree=10"],
   pole: ["zones", "--seulement=pole", "--duree=7"],
 };
 

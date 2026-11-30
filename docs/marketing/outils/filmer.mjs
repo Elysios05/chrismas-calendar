@@ -175,7 +175,7 @@ async function poserCalque(page) {
  */
 async function figerTemps(page) {
   const maintenant = await page.evaluate(() => Date.now());
-  await page.clock.pauseAt(new Date(maintenant + 50));
+  await page.clock.pauseAt(new Date(maintenant + 1500)); // marge : la page peut être lente (SwiftShader)
   await page.evaluate(() => {
     globalThis.__animer = (ms) => {
       for (const a of document.getAnimations()) {
@@ -221,7 +221,7 @@ const VISER_TRI = () => {
   const r = app.canvas.getBoundingClientRect();
   let devant = null;
   for (const v of tapis.children) if (v.x > 0 && v.x < r.width - 10 && (!devant || v.x > devant.x)) devant = v;
-  if (!devant || devant.x < r.width * 0.18) return null; // on le laisse d'abord entrer dans le cadre
+  if (!devant || devant.x < r.width * 0.1) return null; // on le laisse d'abord entrer dans le cadre
   // sorte : couleur de la marque (2e enfant) ; un charbon n'a qu'un enfant
   const SOMBRES = [0x9c1f33, 0x1d6b3c, 0x1f5596, 0xb07c14];
   let place = 4;
@@ -506,6 +506,12 @@ const PLANS = {
         const w = __scene.world, sc = w.scale.x;
         return { x: (innerWidth / 2 - w.x) / sc, y: (innerHeight * 0.44 - w.y) / sc };
       }, [y, z.lumiere[0]]);
+      // la palette de nuit se reconstruit en tâche de fond (MessageChannel) et ne s'échange que caméra libre
+      // (focus nul) : on lui laisse le temps réel d'aboutir, sinon la nuit reste un simple voile mauve
+      await page.evaluate(async (y) => {
+        for (let i = 0; i < 400 && __scene.pending; i++) await new Promise((r) => setTimeout(r, 50));
+        await __pas(y, 10, false);
+      }, y);
       marquer(z.nom);
       for (let k = 0; k < N; k++) {
         const u = k / Math.max(1, N - 1);

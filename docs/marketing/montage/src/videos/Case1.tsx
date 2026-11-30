@@ -22,11 +22,11 @@ export const Case1 = () => (
     {/* 2. la case s'ouvre, puis le quiz */}
     <Bloc de={de.fenetre} duree={D.fenetre} nom="La case 1">
       <Plan rush="quiz" debut={Q.fenetre} images={Q.jeu - Q.fenetre} vitesse={(Q.jeu - Q.fenetre) / D.fenetre} zoom={[1.1, 1.18]} origine="50% 45%" />
-      <Pastille numero="1" texte="Case du 1er décembre" retard={2} y={1330} />
+      <Pastille numero="1" texte="Case du 1er décembre" retard={2} y={900} />
     </Bloc>
     <Bloc de={de.quiz} duree={D.quiz} nom="Le quiz">
-      <Plan rush="quiz" debut={Q.jeu} images={D.quiz} zoom={[1.12, 1.22]} origine="50% 46%" />
-      <Titre lignes={["Quiz : est-ce que", "tu me *connais* ?"]} y={1250} retard={2} />
+      <Plan rush="quiz" debut={Q.jeu} images={D.quiz} zoom={[1.04, 1.1]} origine="50% 40%" />
+      <Titre lignes={["Quiz : est-ce que", "tu me *connais* ?"]} y={HAUT_SUR + 110} retard={2} />
     </Bloc>
 
     {/* 3. la carte */}
