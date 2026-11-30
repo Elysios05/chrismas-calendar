@@ -281,6 +281,18 @@ def main():
             n.get_by_text("Inès").first.wait_for(timeout=30000)
             check(n.get_by_role("button", name="J'ai déjà un calendrier").count() == 0,
                   "lien collé : écran de connexion du bon calendrier (prénoms du salon), plus la page de création")
+            # Flavie colle son lien d'INVITATION (déjà utilisé) dans l'appli de l'écran d'accueil (30 nov)
+            n.goto(app)
+            n.get_by_role("button", name="J'ai déjà un calendrier").click(timeout=30000)
+            n.evaluate("localStorage.clear(); sessionStorage.clear()")
+            n.get_by_label("Ton lien de connexion (ou d'invitation)").fill(f"{app}?invitation={jeton}")
+            n.get_by_role("button", name="Ouvrir notre calendrier").click()
+            n.get_by_role("button", name="Aller à la connexion").click(timeout=30000)
+            n.wait_for_url(f"**?salon={sid}", timeout=30000)
+            n.get_by_text("Inès").first.wait_for(timeout=30000)
+            check("invitation=" not in n.url, "invitation déjà utilisée : « Aller à la connexion » ouvre le bon calendrier")
+            n.get_by_role("button", name="Inès").first.click()
+            n.screenshot(path="/tmp/invit-utilisee.png")
             n.screenshot(path="/tmp/colle.png")
             nctx.close()
 
