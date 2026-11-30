@@ -93,7 +93,13 @@ export default function App() {
   }, []);
 
   if (!backend || me === undefined || salonCharge === undefined) return <div className="boot">❄️</div>;
-  if (invitation) return <Invitation backend={backend} onEntree={() => void entrer(backend)} onConnexion={() => { const url = new URL(location.href); url.searchParams.delete("invitation"); history.replaceState(null, "", url); setInvitation(false); setSalonCharge(true); }} />;
+  if (invitation) return <Invitation backend={backend} onEntree={() => void entrer(backend)} onConnexion={(salonId) => {
+    // Lien d'invitation déjà utilisé : on rouvre le site sur le calendrier de l'invitation (`?salon=`),
+    // sinon l'écran de connexion ne sait pas quel calendrier ouvrir (appli de l'écran d'accueil, autre appareil)
+    const url = new URL(location.href); url.searchParams.delete("invitation");
+    if (salonId) { url.searchParams.set("salon", salonId); location.assign(url.toString()); return; }
+    history.replaceState(null, "", url); setInvitation(false); setSalonCharge(true);
+  }} />;
   if (!me && salonCharge === null) return <CreerSalon backend={backend} onOuvrir={() => void entrer(backend)} />;
   if (!me) return <LoginScreen backend={backend} onSignedIn={setMe} />;
   return <Calendar backend={backend} me={me} />;

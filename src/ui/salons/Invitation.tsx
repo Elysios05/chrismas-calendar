@@ -10,7 +10,7 @@ import { PINGOU_SALON } from "../pingou/lines";
 import { ChampMotDePasse, EcranPingou, MDP_MIN, Personnage, codeErreur, messageErreur } from "./EcranPingou";
 
 export function Invitation({ backend, onEntree, onConnexion }: {
-  backend: BackendApi; onEntree: () => void; onConnexion: () => void;
+  backend: BackendApi; onEntree: () => void; onConnexion: (salonId?: string) => void;
 }) {
   const [info, setInfo] = useState<InvitationInfo | null>(null);
   const [mdp, setMdp] = useState("");
@@ -63,7 +63,7 @@ export function Invitation({ backend, onEntree, onConnexion }: {
   if (info.statut === "utilisee") {
     return (
       <EcranPingou ligne={PINGOU_SALON.invitationUtilisee(invite.prenom)}>
-        <button className="btn salon-btn" onClick={onConnexion}>Aller à la connexion</button>
+        <button className="btn salon-btn" onClick={() => onConnexion(info.salonId)}>Aller à la connexion</button>
       </EcranPingou>
     );
   }
