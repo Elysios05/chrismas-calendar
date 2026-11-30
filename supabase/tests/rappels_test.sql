@@ -93,4 +93,27 @@ end $$;
 select t.ok(true, 'type d''envoi inconnu refusé');
 reset role;
 
+-- ---------- Notification du matin (0008) ----------
+set role authenticated;
+do $$ begin
+  perform * from public.matin_targets(5);
+  raise exception 'ÉCHEC : matin_targets appelable depuis le site';
+exception when insufficient_privilege then null; end $$;
+select t.ok(true, 'matin_targets réservée au serveur');
+reset role;
+set role service_role;
+select t.ok((select count(*) from public.matin_targets(5)) = (select count(*) from public.push_subscriptions),
+  'matin : tous les appareils abonnés, des deux joueurs');
+select t.ok((select bool_and(day = 5 and kind = 'matin') from public.matin_targets(5)), 'matin : case du jour et type « matin »');
+select t.ok((select count(*) from public.matin_targets(25)) = 0, 'matin : rien après le 24');
+reset role;
+insert into public.reminder_log (salon_id, day, who, kind) values (public.legacy_salon_id(), 5, 'flavie', 'matin');
+set role service_role;
+select t.ok(not exists (select 1 from public.matin_targets(5) where who = 'flavie'), 'matin : une seule notification par jour et par personne');
+select t.ok(exists (select 1 from public.matin_targets(5, true) where who = 'flavie'), 'matin : envoi de test forcé malgré le journal');
+select t.ok(exists (select 1 from public.matin_targets(5) where who = 'alexandre'), 'matin : le journal de l''une ne bloque pas l''autre');
+select t.ok((select count(*) from public.matin_targets()) >= 0, 'matin : appel sans jour (selon la date et l''heure de Paris) sans erreur');
+reset role;
+delete from public.reminder_log where kind = 'matin';
+
 \echo 'Tous les tests des rappels sont passés.'

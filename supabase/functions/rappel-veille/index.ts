@@ -8,7 +8,8 @@
 //   CRON_SECRET (mot de passe partagé avec la tâche pg_cron).
 // SUPABASE_URL et SUPABASE_SERVICE_ROLE_KEY sont fournis automatiquement par Supabase.
 //
-// Corps JSON facultatif (tests) : { "day": 16, "kind": "relance", "force": true, "dry": true }
+// Corps JSON facultatif : { "day": 16, "kind": "relance", "force": true, "dry": true }
+//   kind "matin" : notification de 7 h (case du jour, tous les abonnés), envoyée par la tâche matin-case-du-jour
 //   day   : jour à traiter (sinon « demain », et seulement à l'heure du rappel) ; un test n'écrit pas dans le journal
 //   kind  : "rappel" ou "relance" (sinon déduit de l'heure de Paris)
 //   force : ignore l'heure et le journal des rappels déjà envoyés
@@ -44,9 +45,10 @@ Deno.serve(async (req) => {
   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
     auth: { persistSession: false },
   });
-  const { data, error } = await db.rpc("reminder_targets", {
-    p_day: opts.day ?? null, p_force: opts.force ?? false, p_kind: opts.kind ?? null,
-  });
+  // « matin » (7 h) : la case du jour pour tous les abonnés ; sinon rappel / relance de la veille au soir
+  const { data, error } = opts.kind === "matin"
+    ? await db.rpc("matin_targets", { p_day: opts.day ?? null, p_force: opts.force ?? false })
+    : await db.rpc("reminder_targets", { p_day: opts.day ?? null, p_force: opts.force ?? false, p_kind: opts.kind ?? null });
   if (error) { console.error("[rappel-veille]", error.message); return json(500, { error: "lecture des destinataires impossible" }); }
   const targets = ((data ?? []) as Target[]).filter((t) => SERVICE_PUSH.test(t.endpoint) && t.endpoint.length <= 1000);
   if (!targets.length) return json(200, { sent: 0, message: "personne à prévenir maintenant" });

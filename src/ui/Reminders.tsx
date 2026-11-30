@@ -2,14 +2,14 @@ import { useCallback, useEffect, useState } from "react";
 import type { BackendApi, ReminderStatus } from "../core/contracts";
 
 /**
- * Rappels par notification : la veille d'une case préparée encore vide, à 20 h.
+ * Rappels par notification : chaque matin à 7 h (case du jour) ; la veille d'une case préparée encore vide, à 20 h.
  * Le site ne peut rien envoyer tout seul (GitHub Pages) : c'est le serveur qui pousse la
  * notification, et il faut d'abord que l'appareil soit abonné — d'où ce bouton.
  */
 
 const EXPLICATION: Record<ReminderStatus, string> = {
-  active: "Un rappel t'arrivera la veille, à 20 h, si la case du lendemain est encore vide.",
-  off: "Un rappel la veille à 20 h, si la case du lendemain est encore vide. Six fois en tout.",
+  active: "Chaque matin à 7 h, la case du jour. Et la veille à 20 h, un rappel si ta case à préparer est encore vide.",
+  off: "Chaque matin à 7 h, la case du jour. Et la veille à 20 h, un rappel si ta case à préparer est encore vide.",
   denied:
     "Les notifications sont bloquées pour ce site. Pour les réautoriser : touche le cadenas (ou « Aa ») à côté de l'adresse, puis Notifications → Autoriser.",
   unsupported: "Ce navigateur ne sait pas recevoir de notifications. Pingou te le rappellera à ta prochaine visite.",

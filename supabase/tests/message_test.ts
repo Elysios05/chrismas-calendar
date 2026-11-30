@@ -19,4 +19,10 @@ const s16 = reminderMessage(16, "flavie", "rappel", { prenom: "Inès", autre: "L
 ok(s16.body.includes("Léo l'ouvrira à 7 h") && !s16.body.includes("Alexandre") && s16.to === "Inès", "prénoms du salon");
 ok(s16.path === "./?salon=abc-1&case=16", "lien vers le bon salon");
 ok(reminderMessage(16, "flavie", "relance", { autre: "Léo" }).body.includes("Léo l'ouvre demain"), "relance avec les prénoms du salon");
+const m5 = reminderMessage(5, "flavie", "matin", { prenom: "Inès", autre: "Léo", salonId: "abc-1" });
+ok(m5.title === "🐧 Case 5 ouverte !" && m5.body.includes("Pictionary") && m5.body.includes("Léo"), "matin : case du jour, activité et prénom");
+ok(m5.path === "./?salon=abc-1&case=5", "matin : le lien ouvre la case du jour");
+ok(reminderMessage(8, "alexandre", "matin", { autre: "Inès" }).body.includes("Inès t'a préparé une surprise"), "matin : case préparée");
+ok(reminderMessage(24, "flavie", "matin").title.includes("dernière"), "matin : le 24");
+for (let d = 1; d <= 24; d++) ok(reminderMessage(d, "flavie", "matin").body.length > 20, `matin : texte du jour ${d}`);
 console.log("Tous les tests du message sont passés.");
