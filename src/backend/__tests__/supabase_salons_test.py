@@ -259,6 +259,31 @@ def main():
             check(call(b, "backend.salons.lienInvitation()").get("err") == "NON_AUTORISE", "invitée : pas de lien d'invitation")
             check(call(a, "backend.salons.lienInvitation()").get("err") == "INVITATION_UTILISEE", "créateur : plus de lien une fois l'invitée arrivée")
 
+            print("Écran d'accueil (appli ajoutée sans lien, 30 nov) — sur la vraie page du site")
+            app = f"http://localhost:{PORT}/"
+            pa = a.context.new_page()  # même appareil que le créateur (session et salon retenus)
+            pa.goto(app)
+            pa.wait_for_function(f"location.search.includes('salon={sid}')", timeout=30000)
+            check(f"salon={sid}" in pa.url, "site rouvert sans lien : l'adresse reprend ?salon= (pour « Sur l'écran d'accueil »)")
+            pa.close()
+            nctx = browser.new_context()
+            nctx.route(HOST + "/**", fake.handle)
+            n = nctx.new_page()
+            n.goto(app)
+            n.get_by_role("button", name="J'ai déjà un calendrier").click(timeout=30000)
+            champ = n.get_by_label("Ton lien de connexion (ou d'invitation)")
+            champ.fill("bonjour")
+            n.get_by_role("button", name="Ouvrir notre calendrier").click()
+            check(n.get_by_role("alert").inner_text().startswith("Ce n'est pas un lien"), "texte collé invalide : message clair")
+            champ.fill(f"  {app}?salon={sid}  ")
+            n.get_by_role("button", name="Ouvrir notre calendrier").click()
+            n.wait_for_url(f"**?salon={sid}")
+            n.get_by_text("Inès").first.wait_for(timeout=30000)
+            check(n.get_by_role("button", name="J'ai déjà un calendrier").count() == 0,
+                  "lien collé : écran de connexion du bon calendrier (prénoms du salon), plus la page de création")
+            n.screenshot(path="/tmp/colle.png")
+            nctx.close()
+
             print("Troisième appareil, par le lien du salon")
             c = device("salon=" + sid)
             pub = call(c, "backend.salons.getSalon()")["ok"]

@@ -23,6 +23,25 @@ const couleursDe = (p: (typeof PLAYERS)["alexandre"]): CouleursJoueur =>
 
 const PRENOM_MAX = 20;
 
+/** Ouvre le calendrier d'un lien collé (`?salon=<id>` ou `?invitation=<jeton>`), ou d'un identifiant seul. */
+function ouvrirLienColle(texte: string, setErreur: (e: string | null) => void) {
+  const t = texte.trim();
+  let salon: string | null = null, invitation: string | null = null;
+  try {
+    const u = new URL(t, location.href);
+    salon = u.searchParams.get("salon");
+    invitation = u.searchParams.get("invitation");
+  } catch { /* pas une adresse */ }
+  if (!salon && !invitation && /^[0-9a-f-]{36}$/i.test(t)) salon = t;
+  if (!salon && !invitation) {
+    setErreur("Ce n'est pas un lien de calendrier : il doit contenir « ?salon= » ou « ?invitation= ».");
+    return;
+  }
+  const url = new URL(location.pathname, location.href);
+  if (invitation) url.searchParams.set("invitation", invitation); else url.searchParams.set("salon", salon!);
+  location.assign(url.toString());
+}
+
 export function CreerSalon({ backend, onOuvrir, onDemo }: {
   backend: BackendApi; onOuvrir: () => void; onDemo?: () => void;
 }) {
@@ -37,6 +56,7 @@ export function CreerSalon({ backend, onOuvrir, onDemo }: {
   const [rester, setRester] = useState(true);
   const [busy, setBusy] = useState(false);
   const [erreur, setErreur] = useState<string | null>(null);
+  const [lienColle, setLienColle] = useState("");
   const [lien, setLien] = useState("");
   const [copie, setCopie] = useState(false);
   const champLien = useRef<HTMLInputElement>(null);
@@ -122,7 +142,17 @@ export function CreerSalon({ backend, onOuvrir, onDemo }: {
   if (etape === "deja") {
     return (
       <EcranPingou ligne={PINGOU_SALON.dejaUnCalendrier()}>
-        <button className="btn ghost salon-btn" onClick={() => aller("accueil")}>Retour</button>
+        {/* Dans l'appli ajoutée à l'écran d'accueil, pas de barre d'adresse : on colle le lien ici */}
+        <form className="salon-form" onSubmit={(e) => { e.preventDefault(); ouvrirLienColle(lienColle, setErreur); }}>
+          <label className="salon-etiq" htmlFor="salon-lien-colle">Ton lien de connexion (ou d'invitation)</label>
+          <input id="salon-lien-colle" className="login-input salon-input" inputMode="url" autoComplete="off"
+            placeholder="https://…?salon=…" value={lienColle}
+            onChange={(e) => { setLienColle(e.target.value); setErreur(null); }}
+            aria-describedby={erreur ? "salon-erreur" : undefined} />
+          {erreur && <p className="login-erreur salon-erreur" id="salon-erreur" role="alert">{erreur}</p>}
+          <button className="btn salon-btn" type="submit" disabled={!lienColle.trim()}>Ouvrir notre calendrier</button>
+        </form>
+        <button className="btn ghost salon-btn" onClick={() => { setErreur(null); aller("accueil"); }}>Retour</button>
       </EcranPingou>
     );
   }

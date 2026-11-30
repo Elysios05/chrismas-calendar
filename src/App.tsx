@@ -68,6 +68,23 @@ export default function App() {
     setMe(await b.me().catch(() => null));
   }, []);
 
+  /* Écran d'accueil (iPhone surtout) : l'appli ajoutée s'ouvre sur l'adresse du moment et ne partage pas la
+     mémoire de Safari. On garde donc toujours `?salon=<id>` dans l'adresse une fois le calendrier connu,
+     pour que « Sur l'écran d'accueil » rouvre le bon calendrier (et non la page de création). */
+  useEffect(() => {
+    if (!backend?.salons || !salonCharge || invitation) return;
+    let vivant = true;
+    backend.salons.lienConnexion().then((lien) => {
+      if (!vivant) return;
+      const id = new URL(lien).searchParams.get("salon");
+      const url = new URL(location.href);
+      if (!id || url.searchParams.get("salon") === id) return;
+      url.searchParams.set("salon", id);
+      history.replaceState(history.state, "", url);
+    }).catch(() => { /* pas de salon connu : rien à faire */ });
+    return () => { vivant = false; };
+  }, [backend, salonCharge, invitation, me]);
+
   // le son ne peut démarrer qu'après un geste de l'utilisateur
   useEffect(() => {
     const go = () => { void sound.unlock(); removeEventListener("pointerdown", go); };
