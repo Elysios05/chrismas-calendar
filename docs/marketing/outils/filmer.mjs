@@ -63,6 +63,11 @@ async function ouvrir(navigateur, { jour, ouverts = [], prepares = [], cacherUI 
   await C.preparerContexte(ctx, horloge ? {} : { heure: date });
   if (horloge) await ctx.clock.install({ time: new Date(date) });
   if (!process.env.SANS_HASARD) await ctx.addInitScript(HASARD);
+  // toutes les applications PixiJS de la page (le monde, puis celle du mini-jeu) : le pilote du tri en a besoin
+  await ctx.addInitScript(() => {
+    const avant = globalThis.__PIXI_APP_INIT__;
+    globalThis.__PIXI_APP_INIT__ = (app, v) => { (globalThis.__apps ??= []).push(app); avant?.(app, v); };
+  });
   await ctx.addInitScript(([ouverts, prepares]) => {
     // progression du salon de démo : cases déjà ouvertes (le 24 ouvert = le traîneau s'envole)
     if (!localStorage.getItem("cc-demo:data-v2")) localStorage.setItem("cc-demo:data-v2", JSON.stringify({
@@ -202,6 +207,37 @@ async function photo(page, garder) {
   await page.screenshot({ path: path.join(sortie, `${String(i).padStart(5, "0")}.jpg`), type: "jpeg", quality: 92 });
 }
 const dansPlage = () => numero >= de && numero < a;
+
+/**
+ * Pilote du tri des cadeaux (jour 22) : repère, dans l'application PixiJS du jeu, le paquet le plus avancé
+ * sur le tapis et sa sorte (couleur de son étiquette, ou charbon), et rend le point où l'attraper et la
+ * hotte où le lâcher (coordonnées de la page). Le jeu : src/games/tri-cadeaux/moteur.ts (calques du monde :
+ * mur, tapis, bandes, places, tapis-paquets, vol, éclats ; places : rouge, vert, bleu, doré, poubelle).
+ */
+const VISER_TRI = () => {
+  const app = [...(globalThis.__apps ?? [])].reverse().find((a) => a.stage && a.canvas?.isConnected && a.stage.children[0]?.children.length === 7);
+  if (!app) return null;
+  const [, , , places, tapis] = app.stage.children[0].children;
+  const r = app.canvas.getBoundingClientRect();
+  let devant = null;
+  for (const v of tapis.children) if (v.x > 0 && v.x < r.width - 10 && (!devant || v.x > devant.x)) devant = v;
+  if (!devant || devant.x < r.width * 0.18) return null; // on le laisse d'abord entrer dans le cadre
+  // sorte : couleur de la marque (2e enfant) ; un charbon n'a qu'un enfant
+  const SOMBRES = [0x9c1f33, 0x1d6b3c, 0x1f5596, 0xb07c14];
+  let place = 4;
+  if (devant.children.length > 1) {
+    const couleurs = [];
+    for (const ins of devant.children[1].context?.instructions ?? []) {
+      const c = ins.data?.style?.color;
+      if (typeof c === "number") couleurs.push(c);
+    }
+    const proche = (c) => SOMBRES.map((s) => Math.abs(((s >> 16) & 255) - ((c >> 16) & 255)) + Math.abs(((s >> 8) & 255) - ((c >> 8) & 255)) + Math.abs((s & 255) - (c & 255)));
+    const d = couleurs.length ? proche(couleurs[0]) : [0, 9, 9, 9];
+    place = d.indexOf(Math.min(...d));
+  }
+  const S = devant.scale.x, g = devant.getGlobalPosition(), h = places.children[place].getGlobalPosition();
+  return { de: { x: r.left + g.x, y: r.top + g.y - 22 * S }, vers: { x: r.left + h.x, y: r.top + h.y + 40 * S }, place };
+};
 
 /* ------------------------------------------------------------------ plans */
 
@@ -395,7 +431,24 @@ const PLANS = {
     const touches = ["ArrowLeft", "ArrowRight"];
     let appui = null;
     const DUREE = Number(opt.duree ?? 11) * FPS;
+    // tri des cadeaux : le pilote attrape le paquet de tête et l'emporte (10 images) jusqu'à la bonne hotte
+    const tri = J === 22;
+    let geste = null, repos = 12;
     for (let i = 0; i < DUREE; i++) {
+      if (tri) {
+        if (!geste && --repos <= 0) {
+          const v = await page.evaluate(VISER_TRI);
+          if (v) { geste = { ...v, k: 0 }; await page.mouse.move(v.de.x, v.de.y); await page.mouse.down(); if (!marques.tri) marquer("tri"); }
+        } else if (geste) {
+          geste.k++;
+          const e = doux(Math.min(1, geste.k / 10));
+          await page.mouse.move(geste.de.x + (geste.vers.x - geste.de.x) * e, geste.de.y + (geste.vers.y - geste.de.y) * e - Math.sin(e * Math.PI) * 40);
+          if (geste.k >= 10) { await page.mouse.up(); geste = null; repos = 5; }
+        }
+        await avancer(page);
+        await photo(page, dansPlage());
+        continue;
+      }
       if (quiz) {
         if (i % 39 === 20) {
           const b = page.locator(".quiz-options button:not([disabled])");

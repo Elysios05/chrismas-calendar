@@ -14,9 +14,9 @@ npm run videos       # = rushes + musique + rendre  (≈ 45 min sur 2 cœurs)
 
 | Commande | Ce qu'elle fait | Durée (2 cœurs) |
 |---|---|---|
-| `npm run rushes` | reconstruit le site si besoin, filme les 6 rushes (`zones`, `monde`, `surprise`, `luge`, `flocons`, `quiz`) dans `/tmp/film/rushes/`, les encode dans `public/rushes/` et copie leurs images clés dans `src/rushes/*.json` | ≈ 35 min |
+| `npm run rushes` | reconstruit le site si besoin, filme les 8 rushes (`zones`, `monde`, `surprise`, `luge`, `flocons`, `quiz`, `tri`, `pole`) dans `/tmp/film/rushes/`, les encode dans `public/rushes/` et copie leurs images clés dans `src/rushes/*.json` | ≈ 35 min |
 | `npm run rushes -- --seulement=zones,monde` | refait seulement certains rushes | |
-| `npm run musique` | rend 3 morceaux et quelques bruitages du site dans `public/audio/` (Vite sur le port 4198) | ≈ 2 min |
+| `npm run musique` | rend 5 morceaux et quelques bruitages du site dans `public/audio/` (Vite sur le port 4198) | ≈ 2 min |
 | `npm run rendre` | rend les vidéos dans `../videos/` (sans musique + `-musique`) et leurs planches-contact | ≈ 2 min par vidéo |
 | `npm run rendre -- --seulement=monde` | une seule vidéo | |
 | `npm run studio` | Remotion Studio, pour prévisualiser et retoucher | |
@@ -45,7 +45,9 @@ les cadrages (`zoom`, `origine`, `glisse` des `<Plan>`) dans `src/videos/*.tsx` 
 
 ## Fichiers
 - `src/commun.tsx` : briques (Plan filmé + caméra, Titre, Pastille, Bruit, carte de Fin), charte.
-- `src/videos/Surprise.tsx`, `Monde.tsx`, `Jeux.tsx`, `Demain.tsx`, `Copine.tsx` : les vidéos 1 à 5.
+- `src/videos/Surprise.tsx`, `Monde.tsx`, `Jeux.tsx`, `Demain.tsx`, `Copine.tsx` : les vidéos 1 à 5 ;
+  `Case1.tsx`, `TroisJeux.tsx`, `PoleNord.tsx` : les vidéos 6 à 8 (`npm run rendre -- --seulement=case1,trois-jeux,pole-nord`).
+- Rush `tri` (case 22) : `filmer.mjs` pilote le tri des cadeaux (il attrape le paquet de tête et le porte à la bonne hotte).
 - `src/lien.ts` : l'adresse affichée sur la carte de fin (voir plus haut).
 - `public/fonts/` : Fredoka (licence OFL), `public/pingou.svg` : icône de l'appli.
 - `../outils/filmer.mjs` (plans), `../outils/rushes.mjs`, `../outils/musique.mjs`, `../outils/rendre.mjs`.

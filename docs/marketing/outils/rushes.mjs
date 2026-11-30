@@ -25,6 +25,8 @@ export const RUSHES = {
   luge: ["case", "--jour=2", "--duree=6"],
   flocons: ["case", "--jour=10", "--duree=6"],
   quiz: ["case", "--jour=1", "--duree=7"],
+  tri: ["case", "--jour=22", "--duree=6"],
+  pole: ["zones", "--seulement=pole", "--duree=7"],
 };
 
 const choisis = opt.seulement ? String(opt.seulement).split(",") : Object.keys(RUSHES);
