@@ -40,11 +40,14 @@ export type OptionsLuge = {
   surFin: (f: FinPartie) => void;
 };
 
-type TypeElem = "sapin" | "rocher" | "cadeau" | "turbo";
-type Elem = { d: number; x: number; type: TypeElem; pris: boolean; vue?: Container };
+type TypeElem = "sapin" | "rocher" | "cadeau" | "turbo" | "boule";
+/** `boule` : boule de neige qui roule d'un bord à l'autre (x0 ± amp, pulsation w, phase ph) */
+type Elem = { d: number; x: number; type: TypeElem; pris: boolean; manque?: boolean; vue?: Container; x0?: number; amp?: number; w?: number; ph?: number };
 type Decor = { d: number; x: number; grand: boolean; vue?: Container };
 
-const RAYON: Record<TypeElem, number> = { sapin: 0.58, rocher: 0.62, cadeau: 0.8, turbo: 0.9 };
+const RAYON: Record<TypeElem, number> = { sapin: 0.58, rocher: 0.62, cadeau: 0.8, turbo: 0.9, boule: 0.62 };
+/** vitesse latérale max de la luge (unités/s), au doigt comme au clavier : plus de téléportation */
+const VITESSE_LATERALE = 7.6;
 const melange = (t: number, a: number, b: number) => a + (b - a) * Math.min(1, Math.max(0, t));
 
 /* ------------------------------------------------------------------ */
@@ -74,7 +77,18 @@ function tracerPiste(contenu: LugeContent): { elements: Elem[]; decor: Decor[] }
     }
     // Un cadeau dans un couloir libre, et de temps en temps un flocon-turbo
     if (libres.length && alea.chance(0.72)) {
-      elements.push({ d: d + 2, x: COLONNES[libres[0]], type: "cadeau", pris: false });
+      // après le premier quart, souvent placé JUSTE DEVANT un obstacle : on l'attrape puis on esquive aussitôt
+      if (t > 0.25 && occupees.length && alea.chance(0.45)) {
+        elements.push({ d: d - 3.2, x: COLONNES[occupees[0]], type: "cadeau", pris: false });
+      } else {
+        elements.push({ d: d + 2, x: COLONNES[libres[0]], type: "cadeau", pris: false });
+      }
+    }
+    // boules de neige qui roulent en travers, entre deux rangées (de plus en plus fréquentes et rapides)
+    if (t > 0.2 && alea.chance(0.22 + 0.33 * t)) {
+      const amp = 1.4 + alea.reel() * 1.4;
+      elements.push({ d: d + 9, x: 0, x0: (alea.reel() - 0.5) * 1.2, amp, w: 1.6 + 1.6 * t + alea.reel(),
+        ph: alea.reel() * Math.PI * 2, type: "boule", pris: false });
     }
     if (libres.length > 1 && alea.chance(0.08)) {
       elements.push({ d: d + 4, x: COLONNES[libres[1]], type: "turbo", pris: false });
@@ -133,6 +147,15 @@ function dessinerCadeau(): Container {
     .rect(-16, -18, 32, 6).fill(0xffc85a)
     .circle(-6, -33, 6).fill(0xffc85a)
     .circle(6, -33, 6).fill(0xffc85a));
+  return c;
+}
+
+function dessinerBoule(): Container {
+  const c = new Container();
+  c.addChild(new Graphics().ellipse(0, 2, 22, 7).fill({ color: 0x1b2747, alpha: 0.18 }));
+  c.addChild(new Graphics().circle(0, -18, 20).fill(0xf6f9ff).stroke({ color: 0xb9c9e6, width: 2 }));
+  c.addChild(new Graphics().circle(-7, -24, 5).fill({ color: 0xffffff, alpha: 0.9 }));
+  c.addChild(new Graphics().circle(6, -12, 3).fill({ color: 0xc8d6ee, alpha: 0.9 }));
   return c;
 }
 
@@ -205,6 +228,7 @@ export async function demarrerLuge(hote: HTMLElement, o: OptionsLuge): Promise<(
   let vies = contenu.chocsPermis;
   let pointsCadeaux = 0, cadeaux = 0, serie = 0;
   let invincible = 0, ralenti = 0, turbo = 0;
+  let cibleX = 0;
   let fini = false;
   let jalonMoitie = false, depasse = false;
   const indexChoc = { n: 0 };
@@ -258,7 +282,7 @@ export async function demarrerLuge(hote: HTMLElement, o: OptionsLuge): Promise<(
   function choc() {
     if (invincible > 0) return;
     vies--;
-    serie = Math.floor(serie / 2);
+    serie = 0; // un choc casse la série de cadeaux
     invincible = 1.4;
     ralenti = 0.8;
     turbo = 0;
@@ -304,10 +328,12 @@ export async function demarrerLuge(hote: HTMLElement, o: OptionsLuge): Promise<(
     d += vitesse * dt;
 
     // direction : glissement du doigt + flèches
+    // le doigt fixe une cible, la luge la rejoint à vitesse limitée (inertie) ; le clavier pousse directement
     const glissement = saisie.prendreGlissement();
     const avant = x;
-    x += glissement / echelleX;
-    x += saisie.axeClavier() * 7.4 * dt; // un peu plus vif au clavier, pour suivre la vitesse plus haute
+    cibleX = Math.max(-DEMI, Math.min(DEMI, cibleX + glissement / echelleX + saisie.axeClavier() * VITESSE_LATERALE * dt));
+    const pas = VITESSE_LATERALE * dt;
+    x += Math.max(-pas, Math.min(pas, cibleX - x));
     x = Math.max(-DEMI, Math.min(DEMI, x));
     vx = (x - avant) / Math.max(dt, 0.001);
 
@@ -317,7 +343,9 @@ export async function demarrerLuge(hote: HTMLElement, o: OptionsLuge): Promise<(
 
     // collisions et ramassages
     for (const e of elements) {
+      if (e.type === "boule") e.x = Math.max(-DEMI, Math.min(DEMI, e.x0! + e.amp! * Math.sin(e.ph! + temps * e.w!)));
       if (e.pris) continue;
+      if (e.type === "cadeau" && e.d < d - 1 && !e.manque) { e.manque = true; serie = 0; } // cadeau raté : série cassée
       if (e.d < d - 2) continue;
       if (e.d > d + 2) break;
       if (Math.abs(e.d - d) > 0.9 || Math.abs(e.x - x) > RAYON[e.type]) continue;
@@ -348,9 +376,13 @@ export async function demarrerLuge(hote: HTMLElement, o: OptionsLuge): Promise<(
       if (e.pris) continue;
       if (!e.vue) {
         e.vue = e.type === "sapin" ? dessinerSapin() : e.type === "rocher" ? dessinerRocher()
-          : e.type === "cadeau" ? dessinerCadeau() : dessinerTurbo();
+          : e.type === "cadeau" ? dessinerCadeau() : e.type === "boule" ? dessinerBoule() : dessinerTurbo();
         e.vue.zIndex = -e.d;
         coucheElems.addChild(e.vue);
+      }
+      if (e.type === "boule") {
+        e.x = Math.max(-DEMI, Math.min(DEMI, e.x0! + e.amp! * Math.sin(e.ph! + temps * e.w!)));
+        e.vue.rotation = e.x * 1.2; // elle roule
       }
       const p = 1 - PERSPECTIVE * t;
       e.vue.x = projX(e.x, t);

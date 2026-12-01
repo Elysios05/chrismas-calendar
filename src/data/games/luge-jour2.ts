@@ -33,7 +33,7 @@ export const LUGE_JOUR2: LugeContent = {
   graine: 2512,
   longueur: 2400,
   vitesseDepart: 15,
-  vitesseMax: 34,
+  vitesseMax: 38,
   tempsAcceleration: 60,
   chocsPermis: 2,
   pointsCadeau: 100,
@@ -48,7 +48,8 @@ export const LUGE_JOUR2: LugeContent = {
 export const LUGE_LIGNES = {
   regles: [
     "La route du col s'arrête ici : à partir de maintenant, on descend 🛷",
-    "Glisse ton doigt (ou les flèches ←→) pour diriger la luge. Évite les sapins et les rochers, ramasse les cadeaux !",
+    "Glisse ton doigt (ou les flèches ←→) pour diriger la luge. Évite les sapins, les rochers et les boules de neige qui roulent !",
+    "Enchaîne les cadeaux pour faire grimper le bonus (jusqu'à ×3)… mais un cadeau raté ou un choc, et la série repart de zéro.",
     "Tu as droit à deux chocs. Au deuxième, la luge finit dans la poudreuse… et la partie s'arrête.",
   ],
   depart: "Accroche-toi !",
