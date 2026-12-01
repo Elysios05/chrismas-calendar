@@ -31,17 +31,17 @@ export type LugeContent = {
 
 export const LUGE_JOUR2: LugeContent = {
   graine: 2512,
-  longueur: 1900,
-  vitesseDepart: 11,
-  vitesseMax: 23,
-  tempsAcceleration: 95,
-  chocsPermis: 3,
+  longueur: 2400,
+  vitesseDepart: 15,
+  vitesseMax: 34,
+  tempsAcceleration: 60,
+  chocsPermis: 2,
   pointsCadeau: 100,
   comboMax: 3,
   bonusArrivee: 300,
   bonusVie: 200,
-  ecartRangeeDepart: 34,
-  ecartRangeeFin: 21,
+  ecartRangeeDepart: 26,
+  ecartRangeeFin: 15,
 };
 
 /** Répliques de Pingou pendant et après la descente */
@@ -49,7 +49,7 @@ export const LUGE_LIGNES = {
   regles: [
     "La route du col s'arrête ici : à partir de maintenant, on descend 🛷",
     "Glisse ton doigt (ou les flèches ←→) pour diriger la luge. Évite les sapins et les rochers, ramasse les cadeaux !",
-    "Tu as droit à trois chocs. Au troisième, la luge finit dans la poudreuse… et la partie s'arrête.",
+    "Tu as droit à deux chocs. Au deuxième, la luge finit dans la poudreuse… et la partie s'arrête.",
   ],
   depart: "Accroche-toi !",
   choc: ["Aïe !", "Attention aux sapins !", "Encore un comme ça et c'est fini…"],

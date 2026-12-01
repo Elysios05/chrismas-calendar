@@ -60,7 +60,8 @@ function tracerPiste(contenu: LugeContent): { elements: Elem[]; decor: Decor[] }
   for (let d = debut; d < fin;) {
     const t = (d - debut) / Math.max(1, fin - debut);
     // Combien d'obstacles sur cette rangée : on monte en difficulté, jamais plus de 3 sur 5
-    const nb = t < 0.18 ? 1 : t < 0.5 ? alea.entier(1, 2) : alea.entier(2, 3);
+    // (réglage durci le 1er déc : la descente était trop facile) — toujours au moins 2 couloirs libres
+    const nb = t < 0.08 ? 1 : t < 0.3 ? alea.entier(1, 2) : t < 0.6 ? alea.entier(2, 3) : 3;
 
     const libres = COLONNES.map((_, i) => i);
     for (let i = libres.length - 1; i > 0; i--) {
@@ -306,7 +307,7 @@ export async function demarrerLuge(hote: HTMLElement, o: OptionsLuge): Promise<(
     const glissement = saisie.prendreGlissement();
     const avant = x;
     x += glissement / echelleX;
-    x += saisie.axeClavier() * 6.4 * dt;
+    x += saisie.axeClavier() * 7.4 * dt; // un peu plus vif au clavier, pour suivre la vitesse plus haute
     x = Math.max(-DEMI, Math.min(DEMI, x));
     vx = (x - avant) / Math.max(dt, 0.001);
 
