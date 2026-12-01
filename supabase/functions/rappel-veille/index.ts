@@ -9,6 +9,7 @@
 // SUPABASE_URL et SUPABASE_SERVICE_ROLE_KEY sont fournis automatiquement par Supabase.
 //
 // Corps JSON facultatif : { "day": 16, "kind": "relance", "force": true, "dry": true }
+//   ou { "perso": { "salon": "<id>", "who": "flavie", "titre": "…", "texte": "…" } } : message libre (à la main)
 //   kind "matin" : notification de 7 h (case du jour, tous les abonnés), envoyée par la tâche matin-case-du-jour
 //   day   : jour à traiter (sinon « demain », et seulement à l'heure du rappel) ; un test n'écrit pas dans le journal
 //   kind  : "rappel" ou "relance" (sinon déduit de l'heure de Paris)
@@ -34,7 +35,8 @@ Deno.serve(async (req) => {
   const secret = Deno.env.get("CRON_SECRET");
   if (!secret || req.headers.get("x-cron-secret") !== secret) return json(401, { error: "non autorisé" });
 
-  let opts: { day?: number; kind?: Kind; force?: boolean; dry?: boolean } = {};
+  let opts: { day?: number; kind?: Kind; force?: boolean; dry?: boolean;
+    perso?: { salon?: string; who?: string; titre?: string; texte?: string } } = {};
   try { opts = await req.json(); } catch { /* corps vide */ }
 
   const pub = Deno.env.get("VAPID_PUBLIC_KEY");
@@ -45,6 +47,9 @@ Deno.serve(async (req) => {
   const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {
     auth: { persistSession: false },
   });
+  // Message perso (envoyé à la main par Alexandre) : un salon obligatoire, une personne au choix
+  if (opts.perso) return envoyerPerso(db, opts.perso, !!opts.dry);
+
   // « matin » (7 h) : la case du jour pour tous les abonnés ; sinon rappel / relance de la veille au soir
   const { data, error } = opts.kind === "matin"
     ? await db.rpc("matin_targets", { p_day: opts.day ?? null, p_force: opts.force ?? false })
@@ -91,3 +96,36 @@ Deno.serve(async (req) => {
   }
   return json(200, { sent: [...perWho.values()].reduce((a, b) => a + b, 0), report });
 });
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** { perso: { salon, who?, titre?, texte } } : notification libre aux appareils d'un salon (ou d'une personne). */
+// deno-lint-ignore no-explicit-any
+async function envoyerPerso(db: any, p: { salon?: string; who?: string; titre?: string; texte?: string }, dry: boolean) {
+  const texte = String(p.texte ?? "").trim().slice(0, 300);
+  const titre = String(p.titre ?? "Pingou 🐧").trim().slice(0, 80) || "Pingou 🐧";
+  if (!p.salon || !UUID.test(p.salon)) return json(400, { error: "perso.salon : l'identifiant du calendrier (celui du lien ?salon=…) est obligatoire" });
+  if (!texte) return json(400, { error: "perso.texte est vide" });
+  if (p.who && p.who !== "alexandre" && p.who !== "flavie") return json(400, { error: "perso.who : « alexandre » ou « flavie » (place dans le salon)" });
+  let q = db.from("push_subscriptions").select("endpoint, p256dh, auth, who").eq("salon_id", p.salon);
+  if (p.who) q = q.eq("who", p.who);
+  const { data, error } = await q;
+  if (error) { console.error("[rappel-veille] perso :", error.message); return json(500, { error: "lecture des appareils impossible" }); }
+  const subs = ((data ?? []) as { endpoint: string; p256dh: string; auth: string; who: string }[])
+    .filter((t) => SERVICE_PUSH.test(t.endpoint) && t.endpoint.length <= 1000);
+  if (dry) return json(200, { dry: true, appareils: subs.map((t) => t.who) });
+  const payload = JSON.stringify({ title: titre, body: texte, path: `./?salon=${p.salon}` });
+  const report = await Promise.all(subs.map(async (t) => {
+    try {
+      await webpush.sendNotification({ endpoint: t.endpoint, keys: { p256dh: t.p256dh, auth: t.auth } }, payload,
+        { TTL: 12 * 3600, urgency: "high", timeout: DELAI_MS });
+      return { who: t.who, ok: true };
+    } catch (e) {
+      const code = (e as { statusCode?: number }).statusCode;
+      if (code === 404 || code === 410) await db.from("push_subscriptions").delete().eq("endpoint", t.endpoint);
+      return { who: t.who, ok: false, code };
+    }
+  }));
+  return json(200, { sent: report.filter((r) => r.ok).length, report });
+}
+
