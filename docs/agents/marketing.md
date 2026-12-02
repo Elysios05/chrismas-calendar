@@ -64,6 +64,16 @@ Besoin d'une option du site ou de `npm run capture` → le noter ci-dessous (le 
 - Points faibles connus : le tri filmé est clairsemé en début de partie (le tapis accélère après 30 s) ; dans
   `8-pole-nord`, les lutins sont petits à l'écran.
 
+### 2 déc — vidéo 9 « une ⭐ sur GitHub » (branche `marketing/video-github`)
+- But : faire mettre des étoiles sur le dépôt. Angle « making-of IA + chiffres de code » essayé puis **abandonné à la
+  demande d'Alexandre** (« pas vendeur ») → angle émotion + soutien, **aucune mention d'IA**.
+- `9-github` (+ `-musique`, planche) ≈ 20 s, 6,4 Mo : 800 km → « on a fait un calendrier pour les couples à distance »
+  → case 4, lettre, attrape-flocons → « Gratuit. Sans pub. Pour tous les couples. » → « une ⭐ sur GitHub, ça nous
+  aide énormément 🥹 » → carte de fin (bouton étoile qui s'allume, `github.com/Elysios05/chrismas-calendar` en dur).
+  Montage `montage/src/videos/Github.tsx`, aucun nouveau rush. Légende : `scripts-tiktok.md` S12.
+- Relecture `video-design` (2 tours) : corrigé la bande sombre du plan flocons, la case qui s'ouvrait floutée
+  (on montre maintenant le toucher), l'étiquette qui masquait la lettre. Textes à faire valider.
+
 ### Décisions à demander à Alexandre (via le chef)
 - Les textes des vidéos (accroches, « Offre-le à ta moitié », « même à 800 km ») et le choix des morceaux.
 - Garder ou non les bruitages dans la version « sans musique ».

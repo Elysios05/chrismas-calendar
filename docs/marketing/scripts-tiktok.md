@@ -177,3 +177,12 @@ Le pôle Nord, la nuit ✨ Le dernier monde de notre calendrier de l'Avent : le 
 | S11 | mi-déc. | Le pôle Nord la nuit (vidéo `8-pole-nord`) | A | vidéo montée prête |
 
 **Ordre de tournage conseillé** : S1 (immédiat, la vidéo `demo-vertical.mp4` en est la base), S2, S4.
+
+## S12 — Vidéo montée `9-github` « Une ⭐ sur GitHub » — début déc.
+**Fichiers** `videos/9-github.mp4` (sans musique) ou `videos/9-github-musique.mp4` (morceau « jeux » du site) · ≈ 20 s
+**Déroulé** : « On est à 800 km l'un de l'autre… » → « Alors on a fait un calendrier de l'Avent pour les couples à distance. » → une case s'ouvre, des mots doux, des jeux à deux → « Gratuit. Sans pub. Pour tous les couples. » → « Si ça te plaît : une ⭐ sur GitHub… ça nous aide énormément 🥹 » → carte de fin « Aide-le à revenir l'an prochain 🎄 », bouton « ⭐ Mets une étoile », `github.com/Elysios05/chrismas-calendar`. Aucune mention d'IA (choix validé le 2 déc).
+**Légende prête à coller** :
+
+```
+On l'a fait pour nous, on l'offre à tous les couples à distance 🎄 Gratuit, sans pub, open source. Si ça te plaît, une ⭐ sur GitHub nous aide énormément 🥹 github.com/Elysios05/chrismas-calendar (lien en bio) #couplealadistance #ldr #calendrierdelavent #noel #opensource
+```
