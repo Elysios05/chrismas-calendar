@@ -64,6 +64,24 @@ Besoin d'une option du site ou de `npm run capture` → le noter ci-dessous (le 
 - Points faibles connus : le tri filmé est clairsemé en début de partie (le tapis accélère après 30 s) ; dans
   `8-pole-nord`, les lutins sont petits à l'écran.
 
+### 2 déc — vidéos promo 10 « gage » et 11 « vivant » (branche `marketing/video-promo`)
+- Demande d'Alexandre : une promo des nouveautés (monde vivant, Pingou qui annonce le programme, notification de 7 h,
+  gage à minuit, luge durcie). Angle retenu : **« Le perdant a un gage 😈 »** (10) ; 2e vidéo sur le monde vivant (11).
+- `10-gage` (19,4 s, 3,9 Mo) : bon pour un massage reçu (accroche) → notification « 🐧 Case 22 ouverte ! » (texte réel de
+  `rappel-veille`, recréée au montage) + « Chaque matin à 7 h. » → Pingou annonce le jeu du jour → « La luge ? Vraiment dure. 😅 »
+  (descente puis « Dans la poudreuse… ») → « Chacun bat le score de l'autre. » → nuit au village « À minuit, le perdant écrit un
+  petit mot 💌 » → on écrit son gage « Le 22 ? Un bon pour un massage 💆 » → fin « Fais-le pour ta moitié. ».
+- `11-vivant` (16 s, 5 Mo) : « Touche-les… …ils réagissent 👆 » sur Saint-Nicolas et son âne → chorale, patineur, renard,
+  carrousel, lutins, Père Noël (« Oh oh oh ! ») → « Pingou annonce le programme du jour. » → même fin.
+- Outils : `filmer.mjs` plans `vivant` (`--sonde` liste les habitants case par case), `matin`, `gage` (`--variante=recu`),
+  option `--saut=N` du plan `case`, `etat` (état des jeux) et `garderPingou` dans `ouvrir()` ; `rushes.mjs` : 7 rushes de plus et
+  `FILM_DIR`. Musique : `musique-jeux` (10), `musique-monde` (11). Légendes : `scripts-tiktok.md` S12, S13.
+- Pièges : la nuit, seuls les abords du personnage sont éclairés (pôle Nord noir → plans de jour) ; une case déjà jouée
+  propose « Revoir la case » au lieu de `.sheet-cta` ; la bulle de Pingou est filmée sous la légende TikTok → encart remonté.
+- À faire valider par Alexandre : les textes (« Le perdant a un gage 😈 », « Vraiment dure. 😅 », « Fais-le pour ta moitié. »),
+  la notification recréée au montage, le gage fictif (« Je te dois 20 minutes de massage… promis 😌 »). Points faibles : texte
+  de la bulle de Pingou et du gage assez petit à l'écran ; plan des lutins peu lisible.
+
 ### Décisions à demander à Alexandre (via le chef)
 - Les textes des vidéos (accroches, « Offre-le à ta moitié », « même à 800 km ») et le choix des morceaux.
 - Garder ou non les bruitages dans la version « sans musique ».

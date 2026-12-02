@@ -55,7 +55,7 @@ const TROUVER_SCENE = () => {
   return null;
 };
 
-async function ouvrir(navigateur, { jour, ouverts = [], prepares = [], cacherUI = true, horloge = false }) {
+async function ouvrir(navigateur, { jour, ouverts = [], prepares = [], cacherUI = true, horloge = false, etat = {}, garderPingou = false }) {
   const ctx = await navigateur.newContext({ ...VUE, timezoneId: C.FUSEAU, locale: "fr-FR" });
   const hm = heure.match(/^(\d{1,2}):(\d{2})$/);
   const date = `2026-11-30T${hm[1].padStart(2, "0")}:${hm[2]}:00+01:00`;
@@ -68,17 +68,18 @@ async function ouvrir(navigateur, { jour, ouverts = [], prepares = [], cacherUI 
     const avant = globalThis.__PIXI_APP_INIT__;
     globalThis.__PIXI_APP_INIT__ = (app, v) => { (globalThis.__apps ??= []).push(app); avant?.(app, v); };
   });
-  await ctx.addInitScript(([ouverts, prepares]) => {
-    // progression du salon de démo : cases déjà ouvertes (le 24 ouvert = le traîneau s'envole)
+  await ctx.addInitScript(([ouverts, prepares, etat]) => {
+    // progression du salon de démo : cases déjà ouvertes (le 24 ouvert = le traîneau s'envole) ; `etat` : état des
+    // jeux, clés « jour:clé » (meilleurs scores, gages…)
     if (!localStorage.getItem("cc-demo:data-v2")) localStorage.setItem("cc-demo:data-v2", JSON.stringify({
       progress: { alexandre: { opened: ouverts, completed: ouverts }, flavie: { opened: ouverts, completed: ouverts } },
-      prepared: prepares, gameState: {},
+      prepared: prepares, gameState: etat,
     }));
-  }, [ouverts, prepares]);
+  }, [ouverts, prepares, etat]);
   const page = await ctx.newPage();
   const msgs = C.collecterConsole(page);
   await C.ouvrirDemo(page, { jour, prenoms: PRENOMS });
-  await C.fermerPingou(page);
+  if (!garderPingou) await C.fermerPingou(page);
   if (cacherUI) await page.addStyleTag({ content: ".mascot,.rappel-host{display:none!important}" });
   await page.evaluate(TROUVER_SCENE);
   return { ctx, page, msgs };
@@ -431,10 +432,12 @@ const PLANS = {
     const touches = ["ArrowLeft", "ArrowRight"];
     let appui = null;
     const DUREE = Number(opt.duree ?? 11) * FPS;
+    // --saut=N : la partie tourne N secondes sans être filmée (plus loin sur la piste : plus vite, plus d'obstacles)
+    const SAUT = Math.round(Number(opt.saut ?? 0) * FPS);
     // tri des cadeaux : le pilote attrape le paquet de tête et l'emporte (10 images) jusqu'à la bonne hotte
     const tri = J === 22;
     let geste = null, repos = 12;
-    for (let i = 0; i < DUREE; i++) {
+    for (let i = -SAUT; i < DUREE; i++) {
       if (tri) {
         if (!geste && --repos <= 0) {
           const v = await page.evaluate(VISER_TRI);
@@ -461,6 +464,12 @@ const PLANS = {
         continue;
       }
       const voulu = Math.sin(i / 17) + 0.6 * Math.sin(i / 7.3) > 0.35 ? 1 : Math.sin(i / 17) + 0.6 * Math.sin(i / 7.3) < -0.35 ? 0 : null;
+      if (i < 0) {
+        if (voulu !== appui) { if (appui !== null) await page.keyboard.up(touches[appui]); if (voulu !== null) await page.keyboard.down(touches[voulu]); appui = voulu; }
+        await avancer(page);
+        if (i % 150 === 0) console.log(`  saut ${i + SAUT} / ${SAUT}`);
+        continue;
+      }
       if (voulu !== appui) {
         if (appui !== null) await page.keyboard.up(touches[appui]);
         if (voulu !== null) await page.keyboard.down(touches[voulu]);
@@ -526,6 +535,183 @@ const PLANS = {
       }
       console.log(`  ${z.nom} ✓`);
     }
+    await ctx.close();
+  },
+
+  /**
+   * « Le monde vivant » : une suite de plans courts, caméra qui suit un habitant (Saint-Nicolas et son âne, la
+   * chorale, un patineur, le carrousel, un lutin…) puis le touche : on voit sa réaction (coucou, saut, fuite,
+   * pirouette…). Chaque plan dure --duree s (2,4 par défaut), toucher à 40 % ; marques.json : début de chaque
+   * plan (`<nom>`) et image du toucher (`<nom>-tap`). --sonde : liste les habitants visibles case par case.
+   * --scenes=nicolas,chorale : seulement certains plans.
+   */
+  async vivant(navigateur) {
+    const tous = Array.from({ length: 24 }, (_, i) => i + 1);
+    const { page, ctx } = await ouvrir(navigateur, { jour: 24, ouverts: tous });
+    await page.addStyleTag({ content: ".stage-host ~ *{visibility:hidden!important}" });
+    await prendreLaMain(page);
+    await controler(page);
+    // trouver un habitant d'une espèce, le plus proche du centre de l'écran, et le suivre ensuite
+    await page.evaluate(() => {
+      globalThis.__habitant = (especes, rang = 0) => {
+        const sc = globalThis.__scene, w = sc.world;
+        const vis = sc.life.filter((cr) => cr.visible && especes.includes(cr.species));
+        const pos = (cr) => { const b = cr.getBounds(); return { x: b.x + b.width / 2, y: b.y + b.height / 2 }; };
+        vis.sort((a, b) => { const p = pos(a), q = pos(b); return Math.hypot(p.x - innerWidth / 2, p.y - innerHeight * 0.45) - Math.hypot(q.x - innerWidth / 2, q.y - innerHeight * 0.45); });
+        globalThis.__suivi = vis[rang] ?? vis[0] ?? null;
+        return !!globalThis.__suivi;
+      };
+      globalThis.__ouSuivi = () => {
+        const cr = globalThis.__suivi; if (!cr) return null;
+        const b = cr.getBounds(), w = globalThis.__scene.world, sc = w.scale.x;
+        const ecran = { x: b.x + b.width / 2, y: b.y + b.height * 0.55 };
+        return { ecran, monde: { x: (ecran.x - w.x) / sc, y: (ecran.y - w.y) / sc }, react: cr.react?.k ?? null };
+      };
+    });
+    if (opt.sonde) {
+      for (let j = 1; j <= 24; j++) {
+        const y = await page.evaluate((d) => __calendrier.scrollForDay(d), j);
+        const l = await page.evaluate(async (y) => { __scene.focus = null; await __pas(y, 60, false); return __calendrier.life(); }, y);
+        const comptes = {};
+        for (const h of l) comptes[h.species] = (comptes[h.species] ?? 0) + 1;
+        console.log(`case ${j} :`, JSON.stringify(comptes));
+      }
+      await ctx.close();
+      return;
+    }
+    const N = Math.round(Number(opt.duree ?? 2.4) * FPS);
+    const SCENES = [
+      { nom: "nicolas", jour: Number(opt.jnicolas ?? 6), especes: ["nicolas"], zoom: 2.1, lumiere: 0 },
+      { nom: "chorale", jour: Number(opt.jchorale ?? 6), especes: ["singer"], zoom: 2.0, lumiere: 0 },
+      { nom: "enfants", jour: Number(opt.jenfants ?? 7), especes: ["child"], zoom: 2.0, lumiere: 0 },
+      { nom: "patineur", jour: Number(opt.jpatineur ?? 9), especes: ["skater"], zoom: 2.0, lumiere: 0 },
+      { nom: "renard", jour: Number(opt.jrenard ?? 10), especes: ["fox", "hare", "squirrel"], zoom: 2.1, lumiere: 0 },
+      { nom: "carrousel", jour: Number(opt.jcarrousel ?? 15), especes: ["carousel"], zoom: 1.8, lumiere: 0 },
+      { nom: "phoque", jour: Number(opt.jphoque ?? 16), especes: ["seal", "penguin"], zoom: 2.1, lumiere: 0 },
+      { nom: "lutin", jour: Number(opt.jlutin ?? 21), especes: ["elf", "elfCart", "elfWrap", "elfHammer"], zoom: 2.0, lumiere: 0 },
+      { nom: "pere-noel", jour: Number(opt.jsanta ?? 21), especes: ["santa"], zoom: 2.0, lumiere: 0 },
+      // (la nuit, seuls les abords du personnage sont éclairés : au pôle, le reste de l'écran est noir → plans de jour)
+      { nom: "nuit", jour: Number(opt.jnuit ?? 6), especes: ["singer"], zoom: 1.5, lumiere: 1, sansToucher: true },
+    ].filter((s) => !opt.scenes || String(opt.scenes).split(",").includes(s.nom));
+    for (const s of SCENES) {
+      const y = await page.evaluate((d) => __calendrier.scrollForDay(d), s.jour);
+      await page.evaluate(async ([y, l]) => { __scene.focus = null; __scene.setLight(l); await __pas(y, 90, false); }, [y, s.lumiere]);
+      await page.evaluate(async (y) => {
+        for (let i = 0; i < 400 && __scene.pending; i++) await new Promise((r) => setTimeout(r, 50));
+        await __pas(y, 10, false);
+      }, y);
+      if (!(await page.evaluate((e) => __habitant(e), s.especes))) { console.log(`  ${s.nom} : personne à l'écran (case ${s.jour})`); continue; }
+      // pose : la caméra rejoint l'habitant sans filmer (le plan commence déjà sur lui), puis se resserre en le suivant
+      for (let k = 0; k < 40; k++) {
+        await page.evaluate((z) => { const o = __ouSuivi(); if (o) __scene.focus = { x: o.monde.x, y: o.monde.y, zoom: z * 0.85 }; return __pas(null, 1, false); }, s.zoom);
+      }
+      marquer(s.nom);
+      const TAP = Math.round(N * 0.4);
+      for (let k = 0; k < N; k++) {
+        const u = k / Math.max(1, N - 1);
+        const o = await page.evaluate(([z, u]) => {
+          const o = __ouSuivi();
+          if (o) {
+            const f = __scene.focus ?? { x: o.monde.x, y: o.monde.y };
+            // suivi amorti : la caméra ne tremble pas avec les petits pas du personnage
+            __scene.focus = { x: f.x + (o.monde.x - f.x) * 0.12, y: f.y + (o.monde.y - f.y) * 0.12, zoom: z * (0.85 + 0.15 * u) };
+          }
+          return o;
+        }, [s.zoom, u]);
+        if (k === TAP && !s.sansToucher && o) {
+          marquer(`${s.nom}-tap`);
+          await page.touchscreen.tap(o.ecran.x, o.ecran.y);
+        }
+        await page.evaluate(() => __pas(null, 1, true));
+        await photo(page, dansPlage());
+        if (k === TAP + 12 && !s.sansToucher) console.log(`  ${s.nom} : réaction = ${(await page.evaluate(() => __ouSuivi()?.react)) ?? "aucune"}`);
+      }
+      console.log(`  ${s.nom} ✓`);
+    }
+    await ctx.close();
+  },
+
+  /**
+   * « Le matin » : 7 h, on arrive sur le calendrier le jour --jour (22 par défaut) et Pingou annonce le programme
+   * du jour dans sa bulle (on saute son « coucou » pour arriver sur l'annonce). marques : `annonce`, `conseil`.
+   */
+  async matin(navigateur) {
+    const J = Number(opt.jour ?? 22);
+    const { page, ctx } = await ouvrir(navigateur, { jour: J, ouverts: Array.from({ length: J - 1 }, (_, i) => i + 1), horloge: true, cacherUI: false, garderPingou: true });
+    await page.addStyleTag({ content: ".stage-host ~ .hud, .entete, .rappel-host{visibility:hidden!important}" });
+    await figerTemps(page);
+    await avancer(page, 20);
+    await controler(page);
+    const ligne = () => page.evaluate(() => document.querySelector(".mascot-gabarit")?.textContent ?? "");
+    // clics sur Pingou jusqu'à l'annonce du programme (chaque clic termine la ligne, puis passe à la suivante)
+    for (let i = 0; i < 12 && !/Aujourd'hui/.test(await ligne()); i++) { await page.locator(".mascot").click({ force: true }); await avancer(page, 4); }
+    // on reprend la ligne au début : elle s'écrit à l'écran pendant le plan
+    console.log(`  Pingou : ${await ligne()}`);
+    marquer("annonce");
+    const N = Number(opt.duree ?? 3.4) * FPS;
+    for (let i = 0; i < N; i++) { await avancer(page); await photo(page, dansPlage()); }
+    await page.locator(".mascot").click({ force: true }); await avancer(page, 2);
+    if (!/Fais|C'est|Un petit|Tu prends|Chacun/.test(await ligne())) { await page.locator(".mascot").click({ force: true }); await avancer(page, 2); }
+    console.log(`  Pingou : ${await ligne()}`);
+    marquer("conseil");
+    for (let i = 0; i < N; i++) { await avancer(page); await photo(page, dansPlage()); }
+    await controler(page);
+    await ctx.close();
+  },
+
+  /**
+   * « Le gage » (jeux à score : 2, 10, 22) : la compétition du jour --jeu (22) est finie (on est le lendemain),
+   * on ouvre la case et on filme le panneau du gage. --variante=ecrire (défaut) : Sam a perdu, il écrit son mot et
+   * l'envoie ; --variante=recu : Sam a gagné, il découvre le gage de Camille (le 22 : un bon pour un massage).
+   * marques : `tap`, `fenetre`, `panneau`, puis `frappe`, `envoi` (ecrire).
+   */
+  async gage(navigateur) {
+    const J = Number(opt.jeu ?? 22), recu = opt.variante === "recu";
+    const mot = String(opt.mot ?? (J === 22 ? "Je te dois 20 minutes de massage… promis 😌" : "Tu es trop forte. Je t'aime ❤️"));
+    const le = "2026-12-22T21:40:00.000Z";
+    const etat = {
+      [`${J}:meilleur:alexandre`]: { score: recu ? 1460 : 1180, le },
+      [`${J}:meilleur:flavie`]: { score: recu ? 1180 : 1460, le },
+      ...(recu ? { [`${J}:gage:flavie`]: { texte: mot, le: "2026-12-23T07:12:00.000Z", ...(J === 22 ? { bon: "massage" } : {}) } } : {}),
+    };
+    const { page, ctx } = await ouvrir(navigateur, { jour: J + 1, ouverts: Array.from({ length: J }, (_, i) => i + 1), horloge: true, cacherUI: false, etat });
+    await page.addStyleTag({ content: ".stage-host ~ .hud, .entete, .rappel-host{visibility:hidden!important}" });
+    await page.evaluate((j) => scrollTo({ top: __calendrier.scrollForDay(j) + 40, behavior: "instant" }), J);
+    await page.waitForTimeout(1500);
+    await C.fermerPingou(page);
+    await figerTemps(page);
+    await avancer(page, 30);
+    await controler(page);
+    const film = async (n) => { for (let i = 0; i < n; i++) { await avancer(page); await photo(page, dansPlage()); } };
+    const p = await C.positionCadeau(page, J);
+    marquer("tap");
+    await page.touchscreen.tap(p.x, p.y);
+    await film(1.4 * FPS);
+    // case déjà jouée : la fenêtre propose « Revoir la case »
+    const entrer = page.locator('.sheet-cta, button:has-text("Revoir la case")');
+    for (let i = 0; i < 90 && !(await entrer.count()); i++) await avancer(page);
+    marquer("fenetre");
+    await film(0.6 * FPS);
+    await entrer.first().click();
+    for (let i = 0; i < 60 && !(await page.locator(".jeu-gage").count()); i++) await avancer(page);
+    // on amène le gage au milieu de l'écran (le panneau des règles défile)
+    await page.evaluate(() => document.querySelector(".jeu-gage")?.scrollIntoView({ block: "center" }));
+    marquer("panneau");
+    await film(1.6 * FPS);
+    if (!recu) {
+      const zone = page.locator(".jeu-gage-ecrire textarea");
+      await zone.click(); await film(4);
+      marquer("frappe");
+      // une lettre toutes les deux images
+      for (const ch of mot) { await page.keyboard.insertText(ch); await film(2); }
+      await film(0.8 * FPS);
+      await page.locator(".jeu-gage-ecrire .jeu-btn").click();
+      marquer("envoi");
+      await film(Number(opt.duree ?? 3) * FPS);
+    } else {
+      await film(Number(opt.duree ?? 3) * FPS);
+    }
+    await controler(page);
     await ctx.close();
   },
 

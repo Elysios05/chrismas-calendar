@@ -47,6 +47,11 @@ les cadrages (`zoom`, `origine`, `glisse` des `<Plan>`) dans `src/videos/*.tsx` 
 - `src/commun.tsx` : briques (Plan filmé + caméra, Titre, Pastille, Bruit, carte de Fin), charte.
 - `src/videos/Surprise.tsx`, `Monde.tsx`, `Jeux.tsx`, `Demain.tsx`, `Copine.tsx` : les vidéos 1 à 5 ;
   `Case1.tsx`, `TroisJeux.tsx`, `PoleNord.tsx` : les vidéos 6 à 8 (`npm run rendre -- --seulement=case1,trois-jeux,pole-nord`).
+- `Gage.tsx`, `Vivant.tsx` (+ `promo-commun.tsx` : notification de 7 h, encart de la bulle de Pingou) : les vidéos 10 et 11
+  (`npm run rendre -- --seulement=gage,vivant`). Leurs rushes : `vivant` (plan `vivant` : la caméra suit un habitant et le
+  touche), `matin` (Pingou annonce le programme), `luge-dure`, `luge-chute` (`--saut=40` : la partie tourne sans être
+  filmée), `tri-gage`, `gage` et `gage-recu` (plan `gage` : compétition finie, le perdant écrit son gage / le gagnant le reçoit).
+  `FILM_DIR=/tmp/autre-dossier npm run rushes` pour ne pas croiser les images d'une autre copie de travail.
 - Rush `tri` (case 22) : `filmer.mjs` pilote le tri des cadeaux (il attrape le paquet de tête et le porte à la bonne hotte).
 - `src/lien.ts` : l'adresse affichée sur la carte de fin (voir plus haut).
 - `public/fonts/` : Fredoka (licence OFL), `public/pingou.svg` : icône de l'appli.
