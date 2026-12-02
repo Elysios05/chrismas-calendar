@@ -1,5 +1,5 @@
-// Vidéo 9 — « projet GitHub » : faire mettre des étoiles ⭐ sur le dépôt (angle émotion + soutien, choisi par
-// Alexandre le 2 déc : pas de making-of ni de chiffres de code, pas de mention d'IA).
+// Vidéo 9 — « projet GitHub » : faire mettre des étoiles ⭐ sur le dépôt (angle émotion + soutien, choisi le
+// 2 déc : pas de making-of ni de chiffres de code, pas de mention d'IA).
 // Actes : 1. l'accroche (« à 800 km l'un de l'autre… ») · 2. le vrai site (salon fictif Sam & Camille) : une case
 // s'ouvre, une lettre, un jeu · 3. la promesse : gratuit, sans pub, pour tous les couples · 4. la demande :
 // « une ⭐ sur GitHub, ça nous aide énormément » · 5. carte de fin : bouton étoile + adresse du dépôt.
