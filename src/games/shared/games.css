@@ -272,3 +272,20 @@
 @media (min-height: 760px) {
   .jeu-centre { gap: 18px; }
 }
+
+/* ---------- gage des jeux « score à battre » ---------- */
+.jeu-gage { display: grid; gap: 10px; margin: 0 0 14px; text-align: left; }
+.jeu-gage-recu, .jeu-gage-ecrire, .jeu-gage-envoye, .jeu-gage-enjeu {
+  display: grid; gap: 6px; padding: 12px 14px; border-radius: 16px;
+  background: #fff1f3; border: 1.5px dashed #e7a3b0; color: var(--ink, #1b2747); font-size: 14.5px; line-height: 1.4;
+}
+.jeu-gage-recu q { font-style: italic; quotes: "« " " »"; white-space: pre-wrap; overflow-wrap: anywhere; }
+.jeu-gage-ecrire span { color: var(--ink-soft, #5b6680); }
+.jeu-gage-ecrire textarea {
+  width: 100%; box-sizing: border-box; resize: vertical; min-height: 70px; padding: 10px 12px;
+  border-radius: 12px; border: 1.5px solid #d9c9cf; font: inherit; font-size: 16px; background: #fff;
+}
+.jeu-gage-ecrire .jeu-btn { justify-self: center; }
+.jeu-gage-erreur { color: var(--red, #d9354b) !important; font-weight: 600; }
+.jeu-gage-envoye { background: #f1f8f2; border-color: #a9d3b0; }
+.jeu-gage-enjeu { background: #fff8e6; border-color: #e8c97a; font-weight: 600; }
