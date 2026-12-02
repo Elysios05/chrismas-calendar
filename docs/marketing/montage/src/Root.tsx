@@ -3,6 +3,7 @@ import { Composition, Folder } from "remotion";
 import { Case1, DUREE_CASE1 } from "./videos/Case1";
 import { Copine, DUREE_COPINE } from "./videos/Copine";
 import { Demain, DUREE_DEMAIN } from "./videos/Demain";
+import { DUREE_GITHUB, Github } from "./videos/Github";
 import { DUREE_JEUX, Jeux } from "./videos/Jeux";
 import { DUREE_MONDE, Monde } from "./videos/Monde";
 import { DUREE_POLE_NORD, PoleNord } from "./videos/PoleNord";
@@ -19,5 +20,6 @@ export const RemotionRoot = () => (
     <Composition id="case1" component={Case1} durationInFrames={DUREE_CASE1} fps={30} width={1080} height={1920} />
     <Composition id="trois-jeux" component={TroisJeux} durationInFrames={DUREE_TROIS_JEUX} fps={30} width={1080} height={1920} />
     <Composition id="pole-nord" component={PoleNord} durationInFrames={DUREE_POLE_NORD} fps={30} width={1080} height={1920} />
+    <Composition id="github" component={Github} durationInFrames={DUREE_GITHUB} fps={30} width={1080} height={1920} />
   </Folder>
 );

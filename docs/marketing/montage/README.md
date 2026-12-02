@@ -47,6 +47,8 @@ les cadrages (`zoom`, `origine`, `glisse` des `<Plan>`) dans `src/videos/*.tsx` 
 - `src/commun.tsx` : briques (Plan filmé + caméra, Titre, Pastille, Bruit, carte de Fin), charte.
 - `src/videos/Surprise.tsx`, `Monde.tsx`, `Jeux.tsx`, `Demain.tsx`, `Copine.tsx` : les vidéos 1 à 5 ;
   `Case1.tsx`, `TroisJeux.tsx`, `PoleNord.tsx` : les vidéos 6 à 8 (`npm run rendre -- --seulement=case1,trois-jeux,pole-nord`).
+  `Github.tsx` : la vidéo 9 « une ⭐ sur GitHub » (`npm run rendre -- --seulement=github`) ; sa carte de fin affiche
+  l'adresse du dépôt en dur (voulu), indépendamment de `src/lien.ts`.
 - Rush `tri` (case 22) : `filmer.mjs` pilote le tri des cadeaux (il attrape le paquet de tête et le porte à la bonne hotte).
 - `src/lien.ts` : l'adresse affichée sur la carte de fin (voir plus haut).
 - `public/fonts/` : Fredoka (licence OFL), `public/pingou.svg` : icône de l'appli.
