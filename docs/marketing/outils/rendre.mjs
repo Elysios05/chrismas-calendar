@@ -29,6 +29,8 @@ const VIDEOS_TIKTOK = {
   case1: ["6", "musique-case1"],
   "trois-jeux": ["7", "musique-jeux"],
   "pole-nord": ["8", "musique-pole"],
+  gage: ["10", "musique-jeux"],
+  vivant: ["11", "musique-monde"],
 };
 // LIEN_SITE défini (même vide) → passé aux compositions, prioritaire sur src/lien.ts
 const PROPS = process.env.LIEN_SITE !== undefined ? [`--props=${JSON.stringify({ lien: process.env.LIEN_SITE })}`] : [];

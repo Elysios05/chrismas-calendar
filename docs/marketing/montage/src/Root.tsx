@@ -8,6 +8,8 @@ import { DUREE_MONDE, Monde } from "./videos/Monde";
 import { DUREE_POLE_NORD, PoleNord } from "./videos/PoleNord";
 import { DUREE_SURPRISE, Surprise } from "./videos/Surprise";
 import { DUREE_TROIS_JEUX, TroisJeux } from "./videos/TroisJeux";
+import { DUREE_GAGE, Gage } from "./videos/Gage";
+import { DUREE_VIVANT, Vivant } from "./videos/Vivant";
 
 export const RemotionRoot = () => (
   <Folder name="TikTok">
@@ -19,5 +21,7 @@ export const RemotionRoot = () => (
     <Composition id="case1" component={Case1} durationInFrames={DUREE_CASE1} fps={30} width={1080} height={1920} />
     <Composition id="trois-jeux" component={TroisJeux} durationInFrames={DUREE_TROIS_JEUX} fps={30} width={1080} height={1920} />
     <Composition id="pole-nord" component={PoleNord} durationInFrames={DUREE_POLE_NORD} fps={30} width={1080} height={1920} />
+    <Composition id="gage" component={Gage} durationInFrames={DUREE_GAGE} fps={30} width={1080} height={1920} />
+    <Composition id="vivant" component={Vivant} durationInFrames={DUREE_VIVANT} fps={30} width={1080} height={1920} />
   </Folder>
 );

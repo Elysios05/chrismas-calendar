@@ -27,7 +27,18 @@ export const RUSHES = {
   quiz: ["case", "--jour=1", "--duree=7"],
   tri: ["case", "--jour=22", "--duree=10"],
   pole: ["zones", "--seulement=pole", "--duree=7"],
+  // vidéos 10 et 11 (2 déc) : le monde vivant, Pingou le matin, la luge durcie, le gage des jeux à score
+  vivant: ["vivant", "--scenes=nicolas,chorale,enfants,patineur,renard,carrousel,lutin,pere-noel,nuit"],
+  matin: ["matin", "--jour=22"],
+  "luge-dure": ["case", "--jour=2", "--duree=12"],
+  // la même descente, 40 s plus loin : le pilote automatique finit dans la poudreuse (écran de fin + enjeu du gage)
+  "luge-chute": ["case", "--jour=2", "--saut=40", "--duree=8"],
+  "tri-gage": ["case", "--jour=22", "--duree=7"],
+  gage: ["gage", "--jeu=22"],
+  "gage-recu": ["gage", "--jeu=22", "--variante=recu"],
 };
+// dossier des images brutes (hors dépôt) : FILM_DIR pour ne pas croiser une autre copie de travail
+const FILM = process.env.FILM_DIR ?? "/tmp/film/rushes";
 
 const choisis = opt.seulement ? String(opt.seulement).split(",") : Object.keys(RUSHES);
 for (const n of choisis) if (!RUSHES[n]) { console.error(`Rush inconnu : ${n}. Rushes : ${Object.keys(RUSHES).join(", ")}`); process.exit(2); }
@@ -37,7 +48,7 @@ mkdirSync(path.join(MONTAGE, "public/rushes"), { recursive: true });
 mkdirSync(path.join(MONTAGE, "src/rushes"), { recursive: true });
 
 for (const nom of choisis) {
-  const dossier = `/tmp/film/rushes/${nom}`;
+  const dossier = path.join(FILM, nom);
   if (!opt["sans-film"]) {
     console.log(`\n● rush « ${nom} »`);
     execFileSync("node", [path.join(ICI, "filmer.mjs"), ...RUSHES[nom], "--propre", `--sortie=${dossier}`],

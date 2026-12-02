@@ -158,6 +158,24 @@ Jour 1 ✅ Première case, premier quiz : est-ce que tu me connais vraiment ? �
 Le pôle Nord, la nuit ✨ Le dernier monde de notre calendrier de l'Avent : le 24, le traîneau s'envole 🛷 (lien en bio) #calendrierdelavent #noel #cozy #couplealadistance #ldr #aurore
 ```
 
+## S12 — Vidéo montée `10-gage` « Le perdant a un gage 😈 » (nouveautés du 2 déc) — à poster vers le 20-22 déc (ou dès maintenant)
+**Fichiers** `videos/10-gage.mp4` (sans musique) ou `videos/10-gage-musique.mp4` (morceau « action » du site) · ≈ 19 s
+**Déroulé** : « Le perdant a un *gage* 😈 » sur le bon pour un massage reçu → la notification de 7 h (« 🐧 Case 22 ouverte ! ») + « Chaque matin à 7 h. » → Pingou annonce le jeu du jour → « La luge ? Vraiment dure. 😅 » → « Chacun bat le score de l'autre. » (le tri des cadeaux) → la nuit au village : « À minuit, le perdant écrit un petit mot 💌 » → on écrit son gage : « Le 22 ? Un bon pour un massage 💆 » → carte de fin « Fais-le pour ta moitié. »
+**Légende prête à coller** :
+
+```
+Le perdant a un gage 😈 Chaque jeu à score se termine à minuit… et celui qui est derrière écrit un petit mot. Le 22 ? Un bon pour un massage 💆 (lien en bio) #couplealadistance #ldr #calendrierdelavent #jeuxencouple #noel #gage
+```
+
+## S13 — Vidéo montée `11-vivant` « Touche-les… ils réagissent » (nouveautés du 2 déc) — à poster quand on veut (ambiance)
+**Fichiers** `videos/11-vivant.mp4` (sans musique : un son mignon de TikTok) ou `videos/11-vivant-musique.mp4` (morceau « marché » du site) · ≈ 15,6 s
+**Déroulé** : « Touche-les… …ils réagissent 👆 » sur Saint-Nicolas et son âne (il fait coucou) → six touchers, un plan court chacun : la chorale chante, pirouette du patineur, le renard file, le carrousel s'emballe, les lutins sautent, « Oh oh oh ! » du Père Noël → « Pingou annonce le programme du jour. » → carte de fin « Fais-le pour ta moitié. »
+**Légende prête à coller** :
+
+```
+Dans notre calendrier de l'Avent, tout le monde réagit quand on le touche 👆 Saint-Nicolas, la chorale, le renard, les lutins… et le Père Noël 🎅 (lien en bio) #calendrierdelavent #noel #cozy #couplealadistance #ldr #cozygame
+```
+
 ---
 
 ## Récapitulatif
@@ -175,5 +193,7 @@ Le pôle Nord, la nuit ✨ Le dernier monde de notre calendrier de l'Avent : le 
 | S9 | 1er déc | Case 1 ouverte (vidéo `6-case1`) | A | vidéo montée prête |
 | S10 | 17 déc | 3 jeux à distance (vidéo `7-trois-jeux`) | A | vidéo montée prête |
 | S11 | mi-déc. | Le pôle Nord la nuit (vidéo `8-pole-nord`) | A | vidéo montée prête |
+| S12 | ~20 déc. | Le perdant a un gage (vidéo `10-gage`) | A | vidéo montée prête |
+| S13 | libre | Touche-les, ils réagissent (vidéo `11-vivant`) | A | vidéo montée prête |
 
 **Ordre de tournage conseillé** : S1 (immédiat, la vidéo `demo-vertical.mp4` en est la base), S2, S4.
