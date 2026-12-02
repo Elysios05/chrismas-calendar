@@ -49,9 +49,12 @@ select t.ok((select array_agg(distinct who order by who) from public.reminder_ta
             'case 16 : un message vide compte comme une case vide');
 select t.ok((select count(*) from public.reminder_targets(5)) = 0, 'jour 5 : pas une case préparée');
 insert into public.reminder_log (salon_id, day, who) values (public.legacy_salon_id(), 16, 'alexandre');
-select t.ok((select array_agg(distinct who) from public.reminder_targets(16)) = array['flavie'], 'pas de second rappel le même soir');
+-- type explicite : sans lui, le type dépend de l'heure de Paris (« relance » après 22 h 30) et le test échouait le soir
+select t.ok((select array_agg(distinct who) from public.reminder_targets(16, false, 'rappel')) = array['flavie'], 'pas de second rappel le même soir');
 select t.ok((select count(distinct who) from public.reminder_targets(16, true)) = 2, 'force : on renvoie quand même');
-select t.ok((select count(*) from public.reminder_targets()) = 0, 'hors décembre / hors heure : personne');
+-- Sans argument, le résultat dépend de l'heure réelle : on ne vérifie « personne » qu'en dehors des heures d'envoi
+select t.ok(public.reminder_kind_at(now()) is not null or (select count(*) from public.reminder_targets()) = 0,
+            'hors décembre / hors heure : personne');
 reset role;
 
 -- ---------- Relance de 22 h 30 (0003_relance.sql) ----------
