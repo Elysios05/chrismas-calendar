@@ -235,18 +235,18 @@ reset role;
 select t.ok((select salon_id from public.push_subscriptions where endpoint = 'https://fcm.googleapis.com/fcm/send/ines')
             = (select v::uuid from t.ids where k = 'B'), 'abonnement rangé dans le salon B');
 set role service_role;
-select t.ok((select prenom || '>' || prenom_autre from public.reminder_targets(16)
+select t.ok((select prenom || '>' || prenom_autre from public.reminder_targets(16, false, 'rappel')
              where salon_id = (select v::uuid from t.ids where k = 'B')) = 'Inès-Marie>Léo',
             'rappel du salon B avec les prénoms du salon');
-select t.ok((select count(*) from public.reminder_targets(16) where salon_id = public.legacy_salon_id()) >= 1
-            and (select bool_and(prenom in ('Alexandre', 'Flavie')) from public.reminder_targets(16)
+select t.ok((select count(*) from public.reminder_targets(16, false, 'rappel') where salon_id = public.legacy_salon_id()) >= 1
+            and (select bool_and(prenom in ('Alexandre', 'Flavie')) from public.reminder_targets(16, false, 'rappel')
                  where salon_id = public.legacy_salon_id()), 'rappels du salon principal inchangés');
 reset role;
 insert into public.reminder_log (salon_id, day, who) values ((select v::uuid from t.ids where k = 'B'), 16, 'flavie');
 set role service_role;
-select t.ok((select count(*) from public.reminder_targets(16) where salon_id = (select v::uuid from t.ids where k = 'B')) = 0,
+select t.ok((select count(*) from public.reminder_targets(16, false, 'rappel') where salon_id = (select v::uuid from t.ids where k = 'B')) = 0,
             'journal des rappels par salon');
-select t.ok((select count(*) from public.reminder_targets(16) where salon_id = public.legacy_salon_id()) >= 1,
+select t.ok((select count(*) from public.reminder_targets(16, false, 'rappel') where salon_id = public.legacy_salon_id()) >= 1,
             'le journal de B n''empêche pas les rappels du salon principal');
 reset role;
 
