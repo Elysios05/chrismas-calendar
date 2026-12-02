@@ -24,10 +24,12 @@ export function Cadre({ titre, barre, children }: { titre: string; barre?: React
 /* ---------- panneaux ---------- */
 
 export function PanneauRegles({
-  emoji, titre, regles, bouton = "C'est parti !", onJouer, secondaire,
+  emoji, titre, regles, bouton = "C'est parti !", onJouer, secondaire, extra,
 }: {
   emoji: string; titre: string; regles: string[]; bouton?: string;
   onJouer: () => void; secondaire?: { texte: string; onClic: () => void };
+  /** bloc affiché sous les règles (ex. gage reçu) */
+  extra?: ReactNode;
 }) {
   return (
     <div className="jeu-centre">
@@ -35,6 +37,7 @@ export function PanneauRegles({
         <div className="emoji">{emoji}</div>
         <h2>{titre}</h2>
         <ul>{regles.map((r) => <li key={r}>{r}</li>)}</ul>
+        {extra}
         <div className="jeu-actions">
           {secondaire && <button className="jeu-btn clair" onClick={secondaire.onClic}>{secondaire.texte}</button>}
           <button className="jeu-btn" onClick={onJouer}>{bouton}</button>
@@ -45,7 +48,7 @@ export function PanneauRegles({
 }
 
 export function PanneauFin({
-  emoji, titre, score, uniteScore, mots, comparaison, actions,
+  emoji, titre, score, uniteScore, mots, comparaison, actions, extra,
 }: {
   emoji: string; titre: string;
   score?: number; uniteScore?: string;
@@ -53,6 +56,8 @@ export function PanneauFin({
   /** « Toi 1 240 / Flavie 980 » */
   comparaison?: { label: string; valeur: string }[];
   actions: { texte: string; onClic: () => void; clair?: boolean }[];
+  /** bloc affiché avant les boutons (ex. gage du perdant) */
+  extra?: ReactNode;
 }) {
   return (
     <div className="jeu-centre">
@@ -71,6 +76,7 @@ export function PanneauFin({
           </div>
         )}
         {mots && <p>{mots}</p>}
+        {extra}
         <div className="jeu-actions">
           {actions.map((a) => (
             <button key={a.texte} className={a.clair ? "jeu-btn clair" : "jeu-btn"} onClick={a.onClic}>{a.texte}</button>

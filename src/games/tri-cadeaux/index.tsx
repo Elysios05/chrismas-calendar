@@ -9,6 +9,7 @@ import type { GameContext, GameModule } from "../../core/contracts";
 import { TRI_CADEAUX_JOUR22, TRI_CADEAUX_LIGNES, type TriCadeauxContent } from "../../data/games/tri-cadeaux-jour22";
 import { prenomsDe } from "../shared/contenu";
 import { Cadre, Flash, PanneauFin, PanneauRegles, Progres, Puce, Vies } from "../shared/ui";
+import { Gage, competitionTerminee, useCompetitionTerminee } from "../shared/gage";
 import { monterReact } from "../shared/monter";
 import { enregistrerMeilleur, lireMeilleur } from "../shared/scores";
 import { demarrerTri, type EtatHud, type FinPartie } from "./moteur";
@@ -26,6 +27,8 @@ function TriCadeaux({ ctx }: { ctx: GameContext }) {
   const [fin, setFin] = useState<FinPartie | null>(null);
   const [monMeilleur, setMonMeilleur] = useState<number | null>(null);
   const [sonMeilleur, setSonMeilleur] = useState<number | null>(null);
+  /** minuit passé : on peut rejouer, mais les meilleurs scores sont figés (décision du 2 déc) */
+  const termine = useCompetitionTerminee(ctx);
   const [record, setRecord] = useState(false);
 
   const hote = useRef<HTMLDivElement>(null);
@@ -53,12 +56,14 @@ function TriCadeaux({ ctx }: { ctx: GameContext }) {
     setEtape("fin");
     nettoyer.current?.(); nettoyer.current = null;
     ctx.sound.setGameMusic("victory");
-    const neuf = await enregistrerMeilleur(ctx.backend, ctx.day, ctx.me, f.score, { cadeaux: f.tries, charbons: f.charbons, serie: f.meilleureSerie });
+    const fige = await competitionTerminee(ctx);
+    const neuf = fige ? false : await enregistrerMeilleur(ctx.backend, ctx.day, ctx.me, f.score, { cadeaux: f.tries, charbons: f.charbons, serie: f.meilleureSerie });
     setRecord(neuf);
-    setMonMeilleur((m) => (m === null || f.score > m ? f.score : m));
+    if (!fige) setMonMeilleur((m) => (m === null || f.score > m ? f.score : m));
     ctx.backend.markCompleted(ctx.day).catch(() => { /* sans conséquence */ });
     const lignes = [f.tenu ? TRI_CADEAUX_LIGNES.tenu : TRI_CADEAUX_LIGNES.perdu, `Score : ${f.score} points.`];
-    if (sonMeilleur !== null) {
+    if (fige) lignes.unshift("La course s'est terminée à minuit : cette partie est juste pour le plaisir 😉");
+    if (sonMeilleur !== null && !fige) {
       lignes.push(f.score > sonMeilleur
         ? `Tu passes devant ${prenomAutre} (${sonMeilleur}) 🏆`
         : `${prenomAutre} est à ${sonMeilleur}. Il te manque ${sonMeilleur - f.score} points…`);
@@ -93,6 +98,7 @@ function TriCadeaux({ ctx }: { ctx: GameContext }) {
     return (
       <Cadre titre={titre}>
         <PanneauRegles
+          extra={<Gage ctx={ctx} monMeilleur={monMeilleur} sonMeilleur={sonMeilleur} prenomAutre={prenomAutre} termine={termine} />}
           emoji="🎁"
           titre="Le tapis de l'atelier"
           regles={[
@@ -115,6 +121,7 @@ function TriCadeaux({ ctx }: { ctx: GameContext }) {
     return (
       <Cadre titre={titre}>
         <PanneauFin
+          extra={<Gage ctx={ctx} monMeilleur={monMeilleur} sonMeilleur={sonMeilleur} prenomAutre={prenomAutre} termine={termine} />}
           emoji={fin.tenu ? "🏆" : "📦"}
           titre={fin.tenu ? "Tapis vidé !" : "Trop d'erreurs…"}
           score={fin.score}

@@ -9,6 +9,7 @@ import type { GameContext, GameModule } from "../../core/contracts";
 import { LUGE_JOUR2, LUGE_LIGNES, type LugeContent } from "../../data/games/luge-jour2";
 import { prenomsDe } from "../shared/contenu";
 import { Cadre, Flash, PanneauFin, PanneauRegles, Progres, Puce, Vies } from "../shared/ui";
+import { Gage, competitionTerminee, useCompetitionTerminee } from "../shared/gage";
 import { monterReact } from "../shared/monter";
 import { enregistrerMeilleur, lireMeilleur } from "../shared/scores";
 import { demarrerLuge, type EtatHud, type FinPartie } from "./moteur";
@@ -27,6 +28,8 @@ function Luge({ ctx }: { ctx: GameContext }) {
   const [fin, setFin] = useState<FinPartie | null>(null);
   const [monMeilleur, setMonMeilleur] = useState<number | null>(null);
   const [sonMeilleur, setSonMeilleur] = useState<number | null>(null);
+  /** minuit passé : on peut rejouer, mais les meilleurs scores sont figés (décision du 2 déc) */
+  const termine = useCompetitionTerminee(ctx);
   const [record, setRecord] = useState(false);
 
   const hote = useRef<HTMLDivElement>(null);
@@ -55,12 +58,14 @@ function Luge({ ctx }: { ctx: GameContext }) {
     setEtape("fin");
     nettoyer.current?.(); nettoyer.current = null;
     ctx.sound.setGameMusic("victory");
-    const neuf = await enregistrerMeilleur(ctx.backend, ctx.day, ctx.me, f.score, { distance: f.distance, cadeaux: f.cadeaux });
+    const fige = await competitionTerminee(ctx);
+    const neuf = fige ? false : await enregistrerMeilleur(ctx.backend, ctx.day, ctx.me, f.score, { distance: f.distance, cadeaux: f.cadeaux });
     setRecord(neuf);
-    setMonMeilleur((m) => (m === null || f.score > m ? f.score : m));
+    if (!fige) setMonMeilleur((m) => (m === null || f.score > m ? f.score : m));
     ctx.backend.markCompleted(ctx.day).catch(() => { /* sans conséquence */ });
     const lignes = [f.arrivee ? LUGE_LIGNES.arrivee : LUGE_LIGNES.dernierChoc, `Score : ${f.score} points.`];
-    if (sonMeilleur !== null) {
+    if (fige) lignes.unshift("La course s'est terminée à minuit : cette partie est juste pour le plaisir 😉");
+    if (sonMeilleur !== null && !fige) {
       lignes.push(f.score > sonMeilleur
         ? `Tu passes devant ${prenomAutre} (${sonMeilleur}) 🏆`
         : `${prenomAutre} est à ${sonMeilleur}. Il te manque ${sonMeilleur - f.score} points…`);
@@ -96,12 +101,13 @@ function Luge({ ctx }: { ctx: GameContext }) {
     return (
       <Cadre titre="Jour 2 · Luge">
         <PanneauRegles
+          extra={<Gage ctx={ctx} monMeilleur={monMeilleur} sonMeilleur={sonMeilleur} prenomAutre={prenomAutre} termine={termine} />}
           emoji="🛷"
           titre="La descente du col"
           regles={[
             "Glisse ton doigt (ou les flèches ← →) pour diriger la luge.",
-            `Évite les sapins et les rochers : ${contenu.chocsPermis} chocs et c'est fini.`,
-            `Ramasse les cadeaux (+${contenu.pointsCadeau} et plus si tu enchaînes) et les flocons bleus pour accélérer.`,
+            `Évite les sapins, les rochers et les boules de neige qui roulent : ${contenu.chocsPermis} chocs et c'est fini.`,
+            `Ramasse les cadeaux (+${contenu.pointsCadeau}, jusqu'à ×${contenu.comboMax} si tu enchaînes : un cadeau raté ou un choc, et la série repart à zéro).`,
             `${Math.round(contenu.longueur / 100) * 100} m à descendre, environ deux minutes. Arriver en bas rapporte gros.`,
             sonMeilleur !== null
               ? `Score à battre : ${sonMeilleur.toLocaleString("fr-FR")} points (${prenomAutre}).`
@@ -118,6 +124,7 @@ function Luge({ ctx }: { ctx: GameContext }) {
     return (
       <Cadre titre="Jour 2 · Luge">
         <PanneauFin
+          extra={<Gage ctx={ctx} monMeilleur={monMeilleur} sonMeilleur={sonMeilleur} prenomAutre={prenomAutre} termine={termine} />}
           emoji={fin.arrivee ? "🏁" : "❄️"}
           titre={fin.arrivee ? "Arrivée en bas !" : "Dans la poudreuse…"}
           score={fin.score}
