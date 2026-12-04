@@ -76,13 +76,20 @@ reset role;
 -- ---------- Alexandre, destinataire ----------
 set role authenticated;
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', false);
+select t.ok((select count(*) from public.prepared_content where to_who = 'alexandre' and day = 8) = 0,
+            'lettre contre lettre : case 8 illisible tant qu''Alexandre n''a pas écrit la sienne');
+insert into public.prepared_content (day, from_who, to_who, message) values (8, 'alexandre', 'flavie', '   ');
+select t.ok((select count(*) from public.prepared_content where to_who = 'alexandre' and day = 8) = 0,
+            'lettre contre lettre : un message vide ne compte pas');
+update public.prepared_content set message = 'case 8 d''Alexandre' where day = 8 and from_who = 'alexandre';
+insert into public.prepared_content (day, from_who, to_who, message) values (12, 'alexandre', 'flavie', 'case 12 d''Alexandre');
 select t.ok((select count(*) from public.prepared_content where to_who = 'alexandre' and day = 8) = 1, 'case 8 lisible le 10');
 select t.ok((select count(*) from public.prepared_content where to_who = 'alexandre' and day = 12) = 0, 'case 12 ILLISIBLE avant le jour J');
 select t.ok((select count(*) from storage.objects where name = 'flavie/a.jpg') = 1, 'photo de la case 8 lisible');
 select t.ok((select count(*) from storage.objects where name = 'flavie/b.jpg') = 0, 'photo de la case 12 illisible');
 update public.prepared_content set message = 'piraté' where day = 8 and from_who = 'flavie';
 reset role;
-select t.ok((select message from public.prepared_content where day = 8) = 'case 8', 'le destinataire ne peut pas modifier');
+select t.ok((select message from public.prepared_content where day = 8 and from_who = 'flavie') = 'case 8', 'le destinataire ne peut pas modifier');
 set role authenticated;
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', false);
 select t.ok((select count(*) from public.progress where who = 'flavie') = 1, 'Alexandre voit la progression de Flavie');
@@ -105,7 +112,7 @@ do $$ begin
   delete from public.prepared_content where day = 8 and from_who = 'flavie';
 end $$;
 reset role;
-select t.ok((select message from public.prepared_content where day = 8) = 'case 8', 'case ouverte ni modifiée ni supprimée');
+select t.ok((select message from public.prepared_content where day = 8 and from_who = 'flavie') = 'case 8', 'case ouverte ni modifiée ni supprimée');
 -- Les photos d'une case ouverte sont elles aussi figées ; les autres restent supprimables
 insert into storage.objects (bucket_id, name) values ('photos', 'flavie/tmp.jpg');
 set role authenticated;
@@ -119,7 +126,7 @@ set role authenticated;
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000f', false);
 insert into public.prepared_content (day, from_who, to_who, message) values (12, 'flavie', 'alexandre', 'case 12 v3')
   on conflict (salon_id, day, from_who) do update set message = excluded.message;
-select t.ok((select message from public.prepared_content where day = 12) = 'case 12 v3', 'case non ouverte toujours modifiable');
+select t.ok((select message from public.prepared_content where day = 12 and from_who = 'flavie') = 'case 12 v3', 'case non ouverte toujours modifiable');
 reset role;
 
 -- Le 12 arrive
@@ -129,6 +136,9 @@ select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a
 select t.ok((select count(*) from public.prepared_content where to_who = 'alexandre' and day = 12) = 1, 'case 12 lisible le jour J');
 select t.ok((select count(*) from storage.objects where name = 'flavie/b.jpg') = 1, 'photo de la case 12 lisible le jour J');
 reset role;
+-- on retire les lettres d'Alexandre ajoutées pour « lettre contre lettre » (les tests des rappels comptent sur l'état d'avant)
+reset role;
+delete from public.prepared_content where from_who = 'alexandre' and day in (8, 12);
 
 -- ---------- Intrus (compte sans profil) et visiteur anonyme ----------
 set role authenticated;

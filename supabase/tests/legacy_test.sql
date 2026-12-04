@@ -19,9 +19,12 @@ select t.ok((select count(*) from public.progress where salon_id = public.legacy
             and (select count(*) from public.reminder_log where salon_id = public.legacy_salon_id()) = 1,
             'migration : toutes les données gardées, dans le salon principal');
 update public.app_settings set day_override = 5;
+-- lettre contre lettre (0009) : Alexandre a écrit la sienne, il peut lire celle reçue
+insert into public.prepared_content (salon_id, day, from_who, to_who, message)
+  values (public.legacy_salon_id(), 4, 'alexandre', 'flavie', 'réponse');
 set role authenticated;
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', false);
-select t.ok((select message from public.prepared_content where day = 4) = 'avant', 'migration : Alexandre relit sa case 4');
+select t.ok((select message from public.prepared_content where day = 4 and to_who = 'alexandre') = 'avant', 'migration : Alexandre relit sa case 4');
 select t.ok((select count(*) from storage.objects where name = 'flavie/p.jpg') = 1, 'migration : ancienne photo toujours lisible');
 reset role;
 \echo 'Tous les tests de migration sont passés.'

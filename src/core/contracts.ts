@@ -26,7 +26,7 @@ export type Progress = { opened: DayNumber[]; completed: DayNumber[] };
 
 /** locked = pas encore le jour J ; empty = rien d'écrit ; ready = contenu disponible */
 export type PreparedResult =
-  | { status: "locked" }
+  | { status: "locked"; /** "ecrire" : le jour est là, mais il faut d'abord écrire sa propre lettre (lettre contre lettre) */ raison?: "ecrire" }
   | { status: "empty" }
   | { status: "ready"; content: PreparedContent };
 
