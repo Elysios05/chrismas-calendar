@@ -136,9 +136,10 @@ function Calendar({ backend, me }: { backend: BackendApi; me: Who }) {
   openedRef.current = progress[me].opened;
   const meRef = useRef(me);
   meRef.current = me;
-  // prochaine case préparée que je peux encore écrire (tant que l'autre ne l'a pas ouverte)
+  // prochaine case préparée que je peux encore écrire (tant que l'autre ne l'a pas ouverte ;
+  // la case du jour reste proposée : une lettre en retard peut encore être écrite, migration 0010)
   const nextToWrite = useMemo(
-    () => PREPARED_DAYS.find((d) => d >= Math.max(1, today) && !progress[partner].opened.includes(d)) ?? null,
+    () => PREPARED_DAYS.find((d) => d >= Math.max(1, today) && (d === today || !progress[partner].opened.includes(d))) ?? null,
     [today, progress, partner],
   );
   // rappel la veille : la case de demain est-elle encore vide ?
