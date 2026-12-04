@@ -287,7 +287,16 @@ export class SupabaseBackend implements BackendApi, PasswordRecovery {
       .select("day, from_who, to_who, message, photos, updated_at")
       .eq("day", day).eq("to_who", to).maybeSingle();
     if (error) throw new Error(error.message);
-    if (!data) return { status: "empty" };
+    if (!data) {
+      // Lettre contre lettre : la RLS cache la lettre reçue tant qu'on n'a pas écrit la sienne
+      if (me === to) {
+        const mine = await this.sb.from("prepared_content").select("message")
+          .eq("day", day).eq("from_who", me).maybeSingle();
+        const ecrite = !!(mine.data as { message?: string } | null)?.message?.trim();
+        if (!ecrite) return { status: "locked", raison: "ecrire" };
+      }
+      return { status: "empty" };
+    }
     const row = data as PreparedRow;
     return {
       status: "ready",

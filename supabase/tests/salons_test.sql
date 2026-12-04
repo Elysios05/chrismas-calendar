@@ -168,12 +168,15 @@ update public.prepared_content set message = 'pour Inès v2' where day = 8;
 select t.ok((select message from public.prepared_content where day = 8) = 'pour Inès v2', 'ouverture dans un autre salon : case non figée');
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000bf', false);
 insert into public.progress (who, day) values ('flavie', 8);
-select t.ok((select message from public.prepared_content where day = 8) = 'pour Inès v2', 'Inès lit sa case 8 le jour J');
+select t.ok((select count(*) from public.prepared_content where day = 8 and to_who = 'flavie') = 0,
+            'lettre contre lettre : Inès ne lit pas avant d''avoir écrit la sienne');
+insert into public.prepared_content (day, from_who, to_who, message) values (8, 'flavie', 'alexandre', 'pour Léo');
+select t.ok((select message from public.prepared_content where day = 8 and to_who = 'flavie') = 'pour Inès v2', 'Inès lit sa case 8 le jour J');
 select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000ba', false);
 update public.prepared_content set message = 'trop tard' where day = 8;
 select t.raises($$insert into public.prepared_content (day, from_who, to_who, message) values (8, 'alexandre', 'flavie', 'trop tard')
                   on conflict (salon_id, day, from_who) do update set message = excluded.message$$, 'CASE_FIGEE', 'case figée dans son salon');
-select t.ok((select message from public.prepared_content where day = 8) = 'pour Inès v2', 'case figée : inchangée');
+select t.ok((select message from public.prepared_content where day = 8 and to_who = 'flavie') = 'pour Inès v2', 'case figée : inchangée');
 reset role;
 
 -- ---------- Jour simulé par salon ----------

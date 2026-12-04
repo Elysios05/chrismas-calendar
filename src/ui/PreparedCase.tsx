@@ -58,6 +58,16 @@ export function PreparedCase({
     else if (resultat.status === "ready") dire(PINGOU_CASE.prepareeAvant(prenom));
   }, [resultat.status, prenom]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  if (resultat.status === "locked" && resultat.raison === "ecrire") {
+    return (
+      <p className="prep-message">
+        <span className="prep-cadenas" aria-hidden="true">💌</span>
+        {prenom} t'a écrit une lettre pour aujourd'hui. Elle s'ouvrira dès que tu auras écrit la tienne
+        (le crayon ✏️ en haut de l'écran).
+      </p>
+    );
+  }
+
   if (resultat.status === "locked") {
     return (
       <p className="prep-message">
