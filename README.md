@@ -46,17 +46,30 @@ Une route enneigée traverse un **monde isométrique** : montagnes, village de S
 
 - **24 cases** sur 6 mondes, qui s'ouvrent le jour J (rattrapage possible des jours passés). Pingou annonce le programme du jour à l'arrivée.
 - **Un monde vivant** : village pavé, Saint-Nicolas et son âne, chorale, patineurs, animaux… qui réagissent quand on les touche.
-- **Des mini-jeux variés** : quiz « Est-ce que tu me connais ? », descente en luge, pictionary, duel de friandises, rébus en emojis, attrape-flocons, bonhomme de neige à deux, pendu, mots croisés, bataille de boules de neige, sapin à décorer, tri des cadeaux…
+- **18 mini-jeux** : quiz « Est-ce que tu me connais ? » et « Sommes-nous synchro ? », descente en luge, pictionary et dessin à deviner, duel de friandises, rébus en emojis, attrape-flocons dans la tempête, bonhomme de neige à deux, même recette de biscuits d'une cuisine à l'autre, pendu, mots croisés de votre histoire, bataille de boules de neige, sapin à décorer, tri des cadeaux, et un **film de Noël lancé au même moment** (vote, compte à rebours commun, réactions en emojis).
 - **Des jeux en direct à deux**, avec une version « chacun son tour » si l'autre n'est pas connecté.
 - **Un gage pour le perdant** : dans les jeux à score, les scores se figent à minuit et le perdant écrit un petit mot à l'autre (le jour 22 : un bon pour un massage).
-- **6 cases préparées** : chacun écrit un mot doux et ajoute des photos pour l'autre.
-- **Défis photo croisés** : la vue de ta fenêtre, ta déco de Noël.
+- **6 cases préparées par vous deux** (4, 8, 12, 16, 20, 24) : chacun écrit une lettre et ajoute des photos pour l'autre.
+  - **Lettre contre lettre** : on lit la lettre de l'autre seulement après avoir écrit la sienne.
+  - **Lettre en retard** : si l'autre a ouvert la case avant qu'on ait écrit, on peut encore l'écrire dans la journée (le crayon ✏️ reste là).
+  - Une lettre déjà lue est figée : plus de retouche après coup.
+  - Un rappel arrive la veille au soir si sa lettre n'est pas encore écrite.
+- **Défis photo croisés** : la vue de ta fenêtre, ta déco de Noël. Une photo façon polaroïd avec une légende, et une petite question à deviner sur la photo de l'autre.
 - **Un salon à vous** : prénoms, couleurs des personnages, contenu personnel des jeux (questions du quiz, énigmes…).
 - **Nuit selon l'heure réelle**, météo scénarisée (tempête le 10…), aurores boréales au pôle Nord.
 - **Musique composée dans le navigateur** (Tone.js), coupable.
 - **Notifications** : la case du jour à 7 h, et un rappel la veille au soir pour ne pas oublier de préparer sa case.
 - **Téléphone et ordinateur**, rien à installer.
 - Petite **course amicale** : chacun avance de son côté, un indicateur montre qui mène.
+- **Un livret souvenir** à partir du 24 : vos 12 lettres et leurs photos réunies, une lettre par page, à enregistrer en PDF.
+
+## Vie privée et sécurité
+
+- **Chaque calendrier est fermé** : seuls ses deux membres peuvent le lire. Les règles d'accès sont appliquées par la base elle-même (Row Level Security de Supabase), pas seulement par le site.
+- **Rien de personnel dans ce dépôt** : les prénoms, lettres, photos et réponses vivent dans la base, jamais dans le code.
+- **Données effacées au plus tard le 31 janvier**, automatiquement. La personne qui a créé le calendrier peut aussi le supprimer à tout moment.
+- **Inscription limitée** (50 calendriers par saison), limites d'essais par appareil, quotas de photos : le service reste gratuit et tient dans l'offre gratuite de Supabase.
+- Un [audit de sécurité](docs/securite/) a été mené avant l'ouverture ; ses correctifs sont appliqués.
 
 ## Comment c'est fait
 
@@ -95,9 +108,11 @@ Pour tester un jour précis : `http://localhost:5173/?jour=12`. Pour simuler la 
 Autres commandes utiles :
 
 ```bash
-npm run build      # construit le site dans dist/
+npm run build      # construit le site dans dist/ (et la démo dans dist/demo/)
 npm run capture -- --jour=12 --heure=21:00 --case=12 --prenoms=Sam,Camille   # capture d'écran (voir docs/qa/capture.md)
-npm run qa:e2e     # tests de bout en bout
+npm run qa:e2e     # tests de bout en bout (Playwright)
+npm run qa:perf    # mesure de fluidité sur téléphone simulé
+bash supabase/tests/run_sql_tests.sh   # tests des règles d'accès et des fonctions SQL
 ```
 
 ## Structure
@@ -117,12 +132,24 @@ src/
   data/       # planning des 24 jours et contenu par défaut des jeux
   backend/    # mode démo et Supabase
   audio/      # musique et effets (Tone.js)
+supabase/
+  migrations/ # schéma, règles d'accès (RLS), rappels, salons, sécurité… (0001 à 0010)
+  functions/  # fonctions Edge : salons (comptes, invitations) et rappel-veille (notifications)
+  tests/      # tests SQL
+docs/
+  supabase.md # installer son propre Supabase pas à pas
+  salons.md   # fonctionnement des calendriers (salons) et des invitations
+  marketing/  # vidéos TikTok (montées avec Remotion), scripts, captures
+  agents/     # briefs et journaux de chaque équipe
 ```
 
 ## Déploiement
 
-Chaque push sur `main` construit le site et le publie sur GitHub Pages (`.github/workflows/deploy.yml`).
+Chaque push sur `main` construit le site et la démo, puis les publie sur GitHub Pages (`.github/workflows/deploy.yml`).
 Dans le dépôt : **Settings → Pages → Source : GitHub Actions**.
+
+Pour brancher votre propre backend, suivez [`docs/supabase.md`](docs/supabase.md) : migrations SQL, fonctions Edge,
+clés de notification et tâches planifiées. Sans backend, le site fonctionne en **mode démo** (tout reste dans le navigateur).
 
 ---
 
