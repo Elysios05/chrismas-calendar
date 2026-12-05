@@ -15,7 +15,7 @@ Gratuit · sans pub · rien à installer · open source
 > **In English.** Chrismas Calendar is a free, browser-based advent calendar for long-distance couples, played like a mobile game. A road runs through a continuous isometric world (mountains, Saint Nicholas village, frozen lake, Christmas market, ice cave, North Pole). 24 doors hide mini-games (some live, two players at once), and 6 doors are prepared by each partner for the other (a love note and photos). A penguin mascot, Pingou, guides you. Anyone can create their own calendar and send one link to their partner. Built with React 19, TypeScript, PixiJS 8, GSAP, Tone.js and Supabase, by one human directing a team of Claude AI agents (world, UI, games, backend, audio, QA). [Try the demo](https://elysios05.github.io/chrismas-calendar/demo/).
 
 <p align="center">
-  <img src="docs/marketing/captures/demo.gif" alt="Démo : la route enneigée du calendrier, de jour puis de nuit" width="280">
+  <img src="docs/marketing/captures/demo.gif" alt="Démo : le monde vivant du calendrier, du village de Saint-Nicolas au pôle Nord" width="280">
   &nbsp;
   <img src="docs/marketing/captures/carte-jour-montagnes.jpg" alt="Le monde des montagnes, de jour" width="200">
   &nbsp;
@@ -39,6 +39,8 @@ Une route enneigée traverse un **monde isométrique** : montagnes, village de S
 | Le monde de jour | Le pôle Nord de nuit | Un jeu en direct à deux |
 |---|---|---|
 | ![Montagnes](docs/marketing/captures/carte-jour-montagnes.jpg) | ![Pôle Nord](docs/marketing/captures/carte-nuit-pole-nord.jpg) | ![Jeu](docs/marketing/captures/case-bonhomme-nuit.jpg) |
+
+![Sur ordinateur : la forêt et le lac gelé](docs/marketing/captures/ordinateur-lac-gele.jpg)
 
 *Captures : salon fictif « Sam & Camille ».*
 
