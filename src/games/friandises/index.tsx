@@ -20,7 +20,7 @@ import { Cadre, Flash, PanneauRegles, Points, Puce } from "../shared/ui";
 import { monterReact } from "../shared/monter";
 import { ouvrirPartie, type Partie } from "../shared/partie";
 import { lancerManche, type Hud, type Manche } from "./moteur";
-import { decompter, idManche, pluie, type CoupManche, type Prise } from "./pluie";
+import { decompter, durcir, idManche, pluie, type CoupManche, type Prise } from "./pluie";
 import "./friandises.css";
 
 const TITRE = "Jour 6 · Duel";
@@ -30,7 +30,7 @@ type Mode = "chargement" | "regles" | "attente" | "salon" | "jeu" | "entre";
 type Plan = { m: number; debut: number; direct: boolean };
 
 function Duel({ ctx }: { ctx: GameContext }) {
-  const contenu = (ctx.content as FriandisesContent | null) ?? FRIANDISES_JOUR6; // rien à personnaliser dans le salon
+  const contenu = durcir((ctx.content as FriandisesContent | null) ?? FRIANDISES_JOUR6); // rien à personnaliser dans le salon ; version durcie (6 déc)
   const PRENOMS = prenomsDe(ctx);
   const nb = Math.max(1, contenu.manches);
   const autre = PRENOMS[ctx.partner];
@@ -267,7 +267,9 @@ function Duel({ ctx }: { ctx: GameContext }) {
           regles={[
             `${nb} manches de ${contenu.secondes} s, les deux hottes sous la même pluie.`,
             "Glisse le doigt (ou les flèches) : la première hotte qui touche une friandise la garde.",
-            `🍭 🍬 +${contenu.points.sucre} · 🍪 +${contenu.points.pain} · charbon ${contenu.points.charbon} et ta hotte ralentit.`,
+            `🍭 🍬 +${contenu.points.sucre} · 🍪 +${contenu.points.pain} (rare et très rapide) · charbon ${contenu.points.charbon}, ta hotte ralentit.`,
+            "🔥 Série : ×2 dès 5 friandises d'affilée, ×3 dès 10, ×4 dès 15. Un charbon ou une friandise qui tombe par terre, et tout repart à zéro.",
+            "🌬️ Le vent souffle en rafales : les friandises tombent en biais, et la hotte suit ton doigt sans se téléporter.",
             `⭐ L'étoile dorée : +${contenu.points.etoile} pour vous deux, seulement si vous l'attrapez À DEUX.`,
             ensemble
               ? `${autre} est là : vous jouez en direct.`
@@ -337,6 +339,7 @@ function Duel({ ctx }: { ctx: GameContext }) {
         barre={(
           <>
             <Puce>⏱ {hud?.reste ?? contenu.secondes}</Puce>
+            {hud && hud.serie > 0 && <Puce pale>🔥 {hud.serie}{hud.mult > 1 ? ` · ×${hud.mult}` : ""}</Puce>}
             <span className="duel-scores">
               <span className={`duel-score ${ctx.me}`}>{pts[ctx.me]}</span>
               {avecAutre && <span className={`duel-score ${ctx.partner}`}>{pts[ctx.partner]}</span>}

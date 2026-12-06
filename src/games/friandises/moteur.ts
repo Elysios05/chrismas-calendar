@@ -13,14 +13,15 @@ import { Container, Graphics, Text } from "pixi.js";
 import type { SoundApi, Who } from "../../core/contracts";
 import type { FriandisesContent, TypeFriandise } from "../../data/games/friandises-jour6";
 import { creerSaisie, creerScene } from "../shared/scene";
-import { DEMI_HOTTE, LIGNE, PAS_TRACE, decompter, pluie, type CoupManche, type Friandise, type Prise } from "./pluie";
+import { DEMI_HOTTE, LIGNE, PAS_TRACE, VITESSE_HOTTE, decompter, multiplicateur, pluie, ventManche, type CoupManche, type Friandise, type Prise } from "./pluie";
 
 const COULEUR: Record<Who, number> = { alexandre: 0x2f6fd6, flavie: 0xd9354b };
 const EMOJI: Record<TypeFriandise, string> = { sucre: "🍭", papillote: "🍬", pain: "🍪", charbon: "", etoile: "⭐" };
 /** Hauteur de la ligne des hottes à l'écran (fraction de la hauteur) */
 const ECRAN_LIGNE = 0.8;
 
-export type Hud = { reste: number; avant: number; points: Record<Who, number>; ralenti: boolean; etoiles: number };
+/** `serie` / `mult` : ma série en cours et son multiplicateur */
+export type Hud = { reste: number; avant: number; points: Record<Who, number>; ralenti: boolean; etoiles: number; serie: number; mult: number };
 
 export type OptionsManche = {
   hote: HTMLElement;
@@ -83,6 +84,7 @@ export async function lancerManche(o: OptionsManche): Promise<Manche | null> {
   const c = o.contenu;
   const duree = c.secondes * 1000;
   const liste = pluie(c, o.m);
+  const vent = ventManche(c, o.m);
 
   let W = scene.largeur, H = scene.hauteur;
   const taille = () => Math.max(28, Math.min(54, W * 0.085));
@@ -103,6 +105,12 @@ export async function lancerManche(o: OptionsManche): Promise<Manche | null> {
 
   const couchePluie = new Container();
   monde.addChild(couchePluie);
+
+  /* ---------- manche à air : sens et force du vent ---------- */
+  const manche = new Text({ text: "", style: { fontFamily: "Fredoka, system-ui, sans-serif", fontSize: 15, fontWeight: "700", fill: 0xffffff } });
+  manche.anchor.set(0, 0);
+  manche.alpha = 0.9;
+  monde.addChild(manche);
 
   /* ---------- hottes ---------- */
   const creerHotte = (qui: Who, alpha: number) => {
@@ -130,7 +138,7 @@ export async function lancerManche(o: OptionsManche): Promise<Manche | null> {
   scene.surTaille((l, h) => { W = l; H = h; dessinerSol(); maHotte.refaire(); autreHotte.refaire(); for (const v of vues.values()) v.c.destroy({ children: true }); vues.clear(); });
 
   /* ---------- état ---------- */
-  let hx = 500, autreX = 500, autreCible = 500;
+  let hx = 500, cible = 500, autreX = 500, autreCible = 500;
   let tmAvant = -Infinity;
   let ralentiJusqua = -Infinity;
   let fini = false;
@@ -146,6 +154,7 @@ export async function lancerManche(o: OptionsManche): Promise<Manche | null> {
   const fantomePrises = (o.fantome?.prises ?? []).slice().sort((a, b) => a.t - b.t);
   let iFantome = 0;
   let annonceEtoiles = 0;
+  let serieAvant = 0;
 
   const enregistrerSienne = (p: Prise) => {
     const f = parId.get(p.id);
@@ -163,8 +172,16 @@ export async function lancerManche(o: OptionsManche): Promise<Manche | null> {
   };
 
   const hud = (tm: number) => {
-    const d = decompter(c, liste, { [o.moi]: mesPrises, [o.autre]: sesPrises } as Record<Who, Prise[]>);
+    const d = decompter(c, liste, { [o.moi]: mesPrises, [o.autre]: sesPrises } as Record<Who, Prise[]>, tm);
+    const serie = d.serie[o.moi];
+    if (tm > 0 && !fini) {
+      if (serie === 0 && serieAvant >= 3) { o.sound.play("bad"); o.surFlash("💥 Série cassée !"); }
+      else if (serie > serieAvant && multiplicateur(serie) > multiplicateur(serieAvant)) o.surFlash(`🔥 Série ×${multiplicateur(serie)} !`);
+    }
+    serieAvant = serie;
     o.surHud({
+      serie,
+      mult: multiplicateur(serie),
       reste: Math.max(0, Math.ceil((duree - Math.max(0, tm)) / 1000)),
       avant: tm < 0 ? Math.ceil(-tm / 1000) : 0,
       points: d.points,
@@ -181,10 +198,14 @@ export async function lancerManche(o: OptionsManche): Promise<Manche | null> {
     const tm = Date.now() - o.debut;
 
     /* --- déplacement de ma hotte --- */
+    // le doigt (ou les flèches) fixe une cible, la hotte la rejoint à vitesse limitée : pas de téléportation
     const lent = tm < ralentiJusqua ? 0.4 : 1;
     const g = saisie.prendreGlissement();
-    hx += (g * 1000 / Math.max(1, W)) * lent + saisie.axeClavier() * dt * 1100 * lent;
-    hx = Math.max(DEMI_HOTTE * 0.8, Math.min(1000 - DEMI_HOTTE * 0.8, hx));
+    const bord = DEMI_HOTTE * 0.8;
+    cible = Math.max(bord, Math.min(1000 - bord, cible + g * 1000 / Math.max(1, W) + saisie.axeClavier() * dt * VITESSE_HOTTE));
+    const pas = VITESSE_HOTTE * lent * dt;
+    hx += Math.max(-pas, Math.min(pas, cible - hx));
+    hx = Math.max(bord, Math.min(1000 - bord, hx));
 
     if (tm >= 0) {
       while (prochaineTrace <= tm && prochaineTrace <= duree) { trace.push(Math.round(hx)); prochaineTrace += PAS_TRACE; }
@@ -222,7 +243,7 @@ export async function lancerManche(o: OptionsManche): Promise<Manche | null> {
         if (f.type === "charbon") {
           ralentiJusqua = tm + c.ralentissement * 1000;
           o.sound.play("bad");
-          o.surFlash(`${c.points.charbon} · charbon !`);
+          o.surFlash(`${c.points.charbon} · charbon ! série perdue`);
         } else if (f.type === "etoile") {
           const e = etoiles.get(f.id)!;
           if (e.lui) { o.sound.play("good"); o.surFlash(`✨ +${c.points.etoile} pour vous deux !`); }
@@ -252,6 +273,10 @@ export async function lancerManche(o: OptionsManche): Promise<Manche | null> {
           t.anchor.set(0.5);
           ct.addChild(t);
         }
+        if (f.type === "pain") {
+          const halo = new Graphics().circle(0, 0, tailleF * 0.6).fill({ color: 0xffb347, alpha: 0.45 });
+          ct.addChildAt(halo, 0);
+        }
         if (f.type === "etoile") {
           const halo = new Graphics().circle(0, 0, tailleF * 0.62).fill({ color: 0xfff3b0, alpha: 0.55 });
           ct.addChildAt(halo, 0);
@@ -260,15 +285,22 @@ export async function lancerManche(o: OptionsManche): Promise<Manche | null> {
         v = { f, c: ct, prisePar: null, etoileMoi: false, etoileLui: false };
         vues.set(f.id, v);
       }
-      v.c.x = px(f.x);
+      v.c.x = px(f.x + f.dx * (frac - LIGNE));
       v.c.y = py(frac);
       if (f.type === "etoile") {
         const e = etoiles.get(f.id);
         v.c.rotation = Math.sin(tm / 300 + f.x) * 0.25;
         v.c.alpha = e?.moi && e?.lui ? 0.5 : 1;
         v.c.scale.set(e?.moi || e?.lui ? 1.25 : 1);
-      } else if (f.type !== "charbon") v.c.rotation = Math.sin(tm / 400 + f.x) * 0.15;
+      } else if (f.type === "pain") v.c.rotation = tm / 120;
+      else if (f.type !== "charbon") v.c.rotation = Math.sin(tm / 400 + f.x) * 0.15;
     }
+
+    /* --- vent --- */
+    const v = vent(Math.max(0, tm));
+    const n = Math.round(Math.abs(v) * 3);
+    manche.text = n === 0 ? "" : v > 0 ? `🌬️ ${"›".repeat(n)}` : `${"‹".repeat(n)} 🌬️`;
+    manche.x = 12; manche.y = 34; // sous l'étiquette du fantôme, loin de la lune
 
     /* --- hottes --- */
     const yH = H * ECRAN_LIGNE;

@@ -64,6 +64,26 @@ du chef y annoncent souvent des changements de contrat qui nous concernent).
 
 ## Journal
 
+### 6 décembre 2026 — jour 6, friandises durcies (branche `jeux/friandises-difficile`)
+
+**Demande d'Alexandre (6 déc, le jour même)** : le duel des friandises est « beaucoup trop simple », le rendre
+beaucoup plus dur sur le principe de la luge (jour 2). Fait, tout dans `src/games/friandises/` :
+- `durcir()` (dans `pluie.ts`) s'applique par-dessus `FRIANDISES_JOUR6` sans toucher au fichier de données :
+  pluie plus dense (0,50 → 0,22 s entre deux friandises) et plus rapide (chute 2,9 → 1,45 s), accélération nette ;
+  charbon bien plus fréquent (28 %) et à −3 (le score d'une manche ne descend jamais sous 0) ; pain d'épices rare,
+  +5, tombe 1,7× plus vite (halo orange, tourne sur lui-même) ; ralentissement 2 s.
+- **Charbons piégés** (après 22 % de la manche) : un charbon tombe juste à côté d'une bonne friandise, un poil après.
+- **Vent** en rafales de 3 à 6 s, de plus en plus fort : les friandises tombent en biais (indicateur 🌬️ ››› en haut à gauche).
+- **Hotte à inertie** : elle rejoint le doigt à 1 250 u/s (terrain de 1 000), plus de téléportation ; hotte plus étroite (±62 au lieu de ±80).
+- **Série fragile** : ×2 dès 5 friandises d'affilée, ×3 dès 10, ×4 dès 15 ; un charbon attrapé casse TA série,
+  une friandise que personne n'attrape casse celle de chacun. Calculé dans `decompter` (déterministe, même résultat
+  en direct, contre le fantôme et au bilan). Puce « 🔥 série · ×N » en jeu, flashs « Série ×N » / « Série cassée ».
+- Format sauvegardé inchangé (`manche:<qui>:<m>` = prises + trace ; score final = total des 3 manches).
+- Simulation (hors dépôt) : un robot qui voit tout et réagit instantanément, sans éviter le charbon, fait ~228 points
+  sur 3 manches pour un maximum théorique de ~1 206 ; en évitant le charbon, ~200. Le maximum est hors d'atteinte.
+- Prochaine étape : PR brouillon à relire/fusionner vite (jeu du jour). Si Alexandre trouve trop dur : baisser
+  `chuteFin`/`intervalleFin` ou la part de charbon dans `durcir()`.
+
 ### 28 novembre 2026 — jour 23, ciné de Noël à distance (branche `jeux/film-jour23`)
 
 **Décisions prises avec Alexandre (28 nov) :**
