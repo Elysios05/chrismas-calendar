@@ -1,7 +1,7 @@
 /**
  * Répliques de Pingou — la mascotte parle ici, et nulle part ailleurs.
  * Personnalité retenue (à valider avec Alexandre) : « copain taquin mais tendre ».
- * Voir docs/agents/interface.md § Journal pour les options proposées.
+ * Les options proposées sont dans le journal de l'équipe Interface (branche coulisses).
  *
  * Règles d'écriture :
  *  - une phrase courte par bulle, 150 caractères maximum (bulle lisible sur mobile) ;
