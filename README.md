@@ -8,18 +8,16 @@ Gratuit · sans pub · rien à installer · open source
   <a href="https://github.com/Elysios05/chrismas-calendar/stargazers"><img src="https://img.shields.io/github/stars/Elysios05/chrismas-calendar?style=social" alt="Étoiles GitHub"></a>
   &nbsp;
   <a href="https://elysios05.github.io/chrismas-calendar/demo/"><img src="https://img.shields.io/badge/démo-essayer-2f6fb3" alt="Essayer la démo"></a>
-  &nbsp;
-  <a href="https://ko-fi.com/christmasadventcalendar"><img src="https://img.shields.io/badge/Ko--fi-soutenir-ff5e5b" alt="Soutenir sur Ko-fi"></a>
 </p>
 
 > **In English.** Chrismas Calendar is a free, browser-based advent calendar for long-distance couples, played like a mobile game. A road runs through a continuous isometric world (mountains, Saint Nicholas village, frozen lake, Christmas market, ice cave, North Pole). 24 doors hide mini-games (some live, two players at once), and 6 doors are prepared by each partner for the other (a love note and photos). A penguin mascot, Pingou, guides you. Anyone can create their own calendar and send one link to their partner. Built with React 19, TypeScript, PixiJS 8, GSAP, Tone.js and Supabase, by one human directing a team of Claude AI agents (world, UI, games, backend, audio, QA). [Try the demo](https://elysios05.github.io/chrismas-calendar/demo/).
 
 <p align="center">
-  <img src="docs/marketing/captures/demo.gif" alt="Démo : le monde vivant du calendrier, du village de Saint-Nicolas au pôle Nord" width="280">
+  <img src="docs/images/demo.gif" alt="Démo : le monde vivant du calendrier, du village de Saint-Nicolas au pôle Nord" width="280">
   &nbsp;
-  <img src="docs/marketing/captures/carte-jour-montagnes.jpg" alt="Le monde des montagnes, de jour" width="200">
+  <img src="docs/images/carte-jour-montagnes.jpg" alt="Le monde des montagnes, de jour" width="200">
   &nbsp;
-  <img src="docs/marketing/captures/carte-nuit-pole-nord.jpg" alt="Le pôle Nord, de nuit" width="200">
+  <img src="docs/images/carte-nuit-pole-nord.jpg" alt="Le pôle Nord, de nuit" width="200">
 </p>
 
 <p align="center">
@@ -38,9 +36,9 @@ Une route enneigée traverse un **monde isométrique** : montagnes, village de S
 
 | Le monde de jour | Le pôle Nord de nuit | Un jeu en direct à deux |
 |---|---|---|
-| ![Montagnes](docs/marketing/captures/carte-jour-montagnes.jpg) | ![Pôle Nord](docs/marketing/captures/carte-nuit-pole-nord.jpg) | ![Jeu](docs/marketing/captures/case-bonhomme-nuit.jpg) |
+| ![Montagnes](docs/images/carte-jour-montagnes.jpg) | ![Pôle Nord](docs/images/carte-nuit-pole-nord.jpg) | ![Jeu](docs/images/case-bonhomme-nuit.jpg) |
 
-![Sur ordinateur : la forêt et le lac gelé](docs/marketing/captures/ordinateur-lac-gele.jpg)
+![Sur ordinateur : la forêt et le lac gelé](docs/images/ordinateur-lac-gele.jpg)
 
 *Captures : salon fictif « Sam & Camille ».*
 
@@ -87,7 +85,7 @@ Le projet est un **terrain d'expérience pour le développement avec des agents 
 | Audio | `src/audio/` | musique et effets générés dans le navigateur |
 | Qualité | `tests/`, `docs/qa/` | tests de bout en bout, captures, performances |
 
-Le fonctionnement : chaque équipe ne touche qu'à son dossier, travaille sur sa branche, ouvre une PR, et parle au chef de projet par issues GitHub. Les règles sont dans [`CLAUDE.md`](CLAUDE.md), les briefs dans [`docs/agents/`](docs/agents/).
+Le fonctionnement : chaque équipe ne touche qu'à son dossier, travaille sur sa branche, ouvre une PR, et parle au chef de projet par issues GitHub. Les règles de travail, les briefs et les journaux des équipes sont archivés dans la branche [`coulisses`](https://github.com/Elysios05/chrismas-calendar/tree/coulisses).
 
 | Rôle | Outil |
 |---|---|
@@ -141,8 +139,9 @@ supabase/
 docs/
   supabase.md # installer son propre Supabase pas à pas
   salons.md   # fonctionnement des calendriers (salons) et des invitations
-  marketing/  # vidéos TikTok (montées avec Remotion), scripts, captures
-  agents/     # briefs et journaux de chaque équipe
+  images/     # captures du README
+  securite/   # audit de sécurité et correctifs
+  qa/         # rapports de tests et de performances
 ```
 
 ## Déploiement
@@ -152,16 +151,6 @@ Dans le dépôt : **Settings → Pages → Source : GitHub Actions**.
 
 Pour brancher votre propre backend, suivez [`docs/supabase.md`](docs/supabase.md) : migrations SQL, fonctions Edge,
 clés de notification et tâches planifiées. Sans backend, le site fonctionne en **mode démo** (tout reste dans le navigateur).
-
----
-
-## Soutenir le projet
-
-Le calendrier est gratuit, sans publicité, et le restera. Si vous l'aimez :
-
-- ⭐ **Mettez une étoile au dépôt** : c'est ce qui aide le plus le projet à être découvert et à revenir l'an prochain.
-- ☕ [Offrez un chocolat chaud sur Ko-fi](https://ko-fi.com/christmasadventcalendar) pour payer l'hébergement.
-- 💌 Partagez-le avec un couple à distance.
 
 ---
 
